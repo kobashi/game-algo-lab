@@ -29,6 +29,7 @@ const btnStep = document.getElementById("btn-step");
 const btnReset = document.getElementById("btn-reset");
 const speedEl = document.getElementById("speed");
 const leavesEl = /** @type {HTMLInputElement | null} */ (document.getElementById("ab-leaves"));
+const swapEl = /** @type {HTMLSelectElement | null} */ (document.getElementById("ab-swap"));
 const csharpSample = document.getElementById("csharp-sample");
 
 const setStatus = createStatus(document.getElementById("status"));
@@ -53,8 +54,8 @@ let pruned = new Set();
 let proofEdges = new Set();
 /** 評価した葉の数 */
 let leavesVisited = 0;
-/** カット回数 */
-let cutCount = 0;
+/** @type {string[]} 実際に枝を省略した箇所 */
+let cuts = [];
 
 /**
  * @type {{
@@ -110,7 +111,7 @@ function resetState() {
   finished = false;
   stepCount = 0;
   leavesVisited = 0;
-  cutCount = 0;
+  cuts = [];
   value = {};
   bestChild = {};
   active = new Set();
@@ -331,21 +332,19 @@ function finishRoot() {
       <li><strong>根の評価値 v</strong>: ${v}（素の Min-Max と同じ）</li>
       <li><strong>最善手</strong>: ${move}</li>
       <li><strong>評価した葉</strong>: ${leavesVisited} / 全葉 ${FULL_LEAF_COUNT}</li>
-      <li><strong>カット回数</strong>: ${cutCount}</li>
+      <li><strong>カット回数</strong>: ${cuts.length}</li>
       <li><strong>ステップ数</strong>: ${stepCount}</li>
     </ul>
-    <p class="result-verdict">
-      手 L の応手 L2 は葉「L2a=7」≥β で<strong>β カット</strong>（葉「L2b=9」は読まずに済む）。
-      手 M は応手 M1=4≤α で<strong>α カット</strong>、応手 M2 は節点ごと未評価（葉2枚が丸ごと刈られる）。
-      読まなくても根の答えは変わりません。
-    </p>
+    ${cuts.length
+      ? `<ul aria-label="今回省略した枝">${cuts.map((cut) => `<li>${escapeXml(cut)}</li>`).join("")}</ul>`
+      : '<p class="result-verdict">今回は省略した枝がありません。</p>'}
     <p class="result-note">
-      α = MAX が確保した下限、β = MIN が確保した上限。窓 [α,β] の外は相手が選ばない。
+      α は MAX がすでに確保した値、β は MIN がすでに抑えられる値。どちらかの条件を満たすと、根の答えを変えない残りの枝を省けます。
       木: <code>js/maps/alpha-beta-tree.js</code>
     </p>
   `);
   setStatus(
-    `完了 — v=${v}、葉 ${leavesVisited}/${FULL_LEAF_COUNT}、カット ${cutCount}`
+    `完了 — v=${v}、葉 ${leavesVisited}/${FULL_LEAF_COUNT}、カット ${cuts.length}`
   );
 }
 
@@ -363,48 +362,29 @@ function absorbChild(frame, n) {
   const childV = value[prevId];
   if (childV === null) return false;
 
-  if (n.kind === "max") {
-    if (childV > frame.best) {
-      frame.best = childV;
-      frame.bestId = prevId;
-    }
-    if (frame.best >= frame.beta) {
-      frame.cut = "beta";
-      value[frame.id] = frame.best;
-      bestChild[frame.id] = frame.bestId;
-      frame.phase = "done";
-      cutCount += 1;
-      // 未評価の兄弟を刈る
-      for (let i = frame.childIndex; i < n.children.length; i++) {
-        markSubtreePruned(n.children[i]);
-      }
-      setStatus(
-        `β カット @ MAX「${n.label}」: v=${frame.best} ≥ β=${fmtBound(frame.beta)} — 残り子を刈る`
-      );
-      return true;
-    }
-    frame.alpha = Math.max(frame.alpha, frame.best);
-  } else {
-    if (childV < frame.best) {
-      frame.best = childV;
-      frame.bestId = prevId;
-    }
-    if (frame.best <= frame.alpha) {
-      frame.cut = "alpha";
-      value[frame.id] = frame.best;
-      bestChild[frame.id] = frame.bestId;
-      frame.phase = "done";
-      cutCount += 1;
-      for (let i = frame.childIndex; i < n.children.length; i++) {
-        markSubtreePruned(n.children[i]);
-      }
-      setStatus(
-        `α カット @ MIN「${n.label}」: v=${frame.best} ≤ α=${fmtBound(frame.alpha)} — 残り子を刈る`
-      );
-      return true;
-    }
-    frame.beta = Math.min(frame.beta, frame.best);
+  const isMax = n.kind === "max";
+  if (isMax ? childV > frame.best : childV < frame.best) {
+    frame.best = childV;
+    frame.bestId = prevId;
   }
+  const bound = isMax ? frame.beta : frame.alpha;
+  const canCut = isMax ? frame.best >= bound : frame.best <= bound;
+  if (canCut && frame.childIndex < n.children.length) {
+    frame.cut = isMax ? "beta" : "alpha";
+    value[frame.id] = frame.best;
+    bestChild[frame.id] = frame.bestId;
+    frame.phase = "done";
+    const skipped = n.children.slice(frame.childIndex);
+    skipped.forEach(markSubtreePruned);
+    const symbol = isMax ? "β" : "α";
+    const comparison = isMax ? "≥" : "≤";
+    const detail = `${symbol} カット · ${n.label} で ${frame.best} ${comparison} ${symbol}=${fmtBound(bound)}。省略した枝は ${skipped.map((id) => nodes[id].label).join("、")}。`;
+    cuts.push(detail);
+    setStatus(detail);
+    return true;
+  }
+  if (isMax) frame.alpha = Math.max(frame.alpha, frame.best);
+  else frame.beta = Math.min(frame.beta, frame.best);
   return false;
 }
 
@@ -533,7 +513,7 @@ btnReset?.addEventListener("click", () => {
 });
 if (leavesEl) leavesEl.value = defaultLeavesString();
 const urlSpec = {
-  leaves: { el: leavesEl, kind: "text" },
+  leaves: { el: leavesEl, kind: "text", shareAlways: true },
   speed: { el: speedEl, kind: "range" },
 };
 mountShareLink({
@@ -551,6 +531,40 @@ leavesEl?.addEventListener("change", () => {
   const warning = loadInitial();
   if (warning) setStatus(warning);
 });
+if (swapEl && leavesEl) {
+  const leafIds = leafIdsInOrder(INITIAL_TREE);
+  const swaps = [];
+  for (const parent of Object.values(INITIAL_TREE.nodes)) {
+    const children = parent.children ?? [];
+    const groups = children.map((id) =>
+      leafIdsInOrder({ rootId: id, nodes: INITIAL_TREE.nodes }).map((leaf) => leafIds.indexOf(leaf))
+    );
+    for (let left = 0; left < children.length; left += 1) {
+      for (let right = left + 1; right < children.length; right += 1) {
+        const label = [children[left], children[right]].map((id) => INITIAL_TREE.nodes[id].label).join(" ↔ ");
+        swapEl.add(new Option(label, String(swaps.length)));
+        swaps.push({ label, left: groups[left], right: groups[right] });
+      }
+    }
+  }
+  document.getElementById("btn-ab-swap")?.addEventListener("click", () => {
+    const swap = swaps[swapEl.selectedIndex];
+    if (!swap) return;
+    const scores = leafIds.map((id) => nodes[id].score);
+    swap.left.forEach((left, i) => {
+      const right = swap.right[i];
+      [scores[left], scores[right]] = [scores[right], scores[left]];
+    });
+    leavesEl.value = scores.join(",");
+    loadInitial();
+    setStatus(`${swap.label} を入れ替えました。「再生」で比べましょう。`);
+  });
+  document.getElementById("btn-ab-default")?.addEventListener("click", () => {
+    leavesEl.value = defaultLeavesString();
+    loadInitial();
+    setStatus("既定の並びに戻しました");
+  });
+}
 loadTextSample(
   "../samples/AlphaBetaExample.cs",
   csharpSample,
