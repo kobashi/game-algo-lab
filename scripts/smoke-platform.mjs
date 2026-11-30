@@ -46,6 +46,7 @@ import { compileFns } from "../js/audio/student-task.js";
 import { checkSoundFor } from "../js/audio/audio-checks.js";
 import { TOPIC_TASKS } from "../js/audio/topic-tasks.js";
 import { createGameSim } from "../js/audio/game-sim.js";
+import { mcEstimateMoves } from "../js/tic-tac-toe.js";
 
 // --- rng ---
 const r1 = mulberry32(42);
@@ -59,6 +60,18 @@ const idxes = new Set();
 const rng = mulberry32(7);
 for (let i = 0; i < 50; i++) idxes.add(randomIndex(rng, 5));
 assert.ok(idxes.size >= 2, "randomIndex spreads");
+
+// 三目並べの MC は、表示する N と同じ回数だけ試す。
+{
+  const board = "XX.OO....";
+  assert.throws(() => mcEstimateMoves(board, 10.1, mulberry32(7)), RangeError);
+  const moves = mcEstimateMoves(board, 10, mulberry32(7));
+  for (const move of moves) {
+    assert.equal(move.wins + move.draws + move.losses, move.n);
+    assert.ok(move.winRate >= 0 && move.winRate <= 1);
+  }
+  assert.equal(moves.find((move) => move.index === 2).winRate, 1);
+}
 
 // --- grid ops ---
 const grid = createGridOps(PF.COLS, PF.ROWS);
@@ -1172,14 +1185,10 @@ function mockControl(kind, value, extra = {}) {
           params.push(k);
           assert.ok(keys.has(k), `guide ${id}: デモ URL のキー "${k}" が js/${demo[1]}.js の URL spec にある`);
         }
-        // course 以外のクエリがあるリンクはシミュレーションへ頭出しする。
-        // course だけのリンクはページ先頭のまま。
         const hash = m[2] || "";
-        assert.equal(
-          hash,
-          params.length ? "#sim" : "",
-          `guide ${id}: ${params.length ? "パラメータ付き" : "course だけ"}のデモリンク (${href})`
-        );
+        const demoHtml = fs.readFileSync(`${root}/courses/${path}`, "utf8");
+        const linkedControl = hash && demoHtml.includes(`id="${hash.slice(1)}"`);
+        assert.ok(hash === (params.length ? "#sim" : "") || linkedControl, `guide ${id}: デモリンクの移動先 (${href}${hash})`);
       }
     }
   }

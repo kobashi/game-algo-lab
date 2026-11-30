@@ -452,13 +452,14 @@ export function randomPlayoutOutcome(board, rng) {
 }
 
 /**
- * 現局面の各合法手について、N 回の乱択プレイアウトで勝率を推定する。
+ * 現局面の各合法手について、N 回の乱択プレイアウトで平均点を推定する。
  * @param {string} board
  * @param {number} n
  * @param {() => number} rng
  * @returns {{ index: number, wins: number, draws: number, losses: number, n: number, winRate: number }[]}
  */
 export function mcEstimateMoves(board, n, rng) {
+  if (!Number.isSafeInteger(n) || n < 1) throw new RangeError("N must be a positive integer");
   const mover = currentPlayer(board);
   const moves = legalMoves(board);
   return moves.map((m) => {
@@ -809,8 +810,16 @@ function runBrowserUi() {
       setStatus("⚠ モンテカルロには合法かつ非終局の局面が必要です");
       return;
     }
-    const n = Math.max(10, Math.min(10000, Number(nEl?.value) || TICTACTOE_CONFIG.defaultN));
-    const seed = Number(seedEl?.value) || TICTACTOE_CONFIG.defaultSeed;
+    const n = Number(nEl?.value ?? TICTACTOE_CONFIG.defaultN);
+    if (!Number.isInteger(n) || n < 10 || n > 10000) {
+      setStatus("⚠ MC 試行 N は10〜10000の整数を入力してください。");
+      return;
+    }
+    const seed = Number(seedEl?.value ?? TICTACTOE_CONFIG.defaultSeed);
+    if (!Number.isInteger(seed) || seed < 1 || seed > 99999) {
+      setStatus("⚠ MC シードは1〜99999の整数を入力してください。");
+      return;
+    }
     const rng = mulberry32(seed);
     lastMc = mcEstimateMoves(board, n, rng);
     if (!lastAnalysis) {
@@ -823,8 +832,8 @@ function runBrowserUi() {
     const bestMc = lastMc.reduce((a, b) => (b.winRate > a.winRate ? b : a));
     const mismatch = !bestExactSet.has(bestMc.index);
     setStatus(
-      `MC(N=${n}, seed=${seed}) 完了 — MC最善手 ${cellLabel(bestMc.index)}(勝率${bestMc.winRate.toFixed(2)})` +
-        `${mismatch ? " ⚠ 完全解の最善手と不一致（低Nでの過大/過小評価の例）" : " / 完全解と一致"}`
+      `MC(N=${n}, seed=${seed}) 完了 — MC の推奨手 ${cellLabel(bestMc.index)}（推定スコア ${(bestMc.winRate * 100).toFixed(1)}%）` +
+        `${mismatch ? " / 完全解の最善手と不一致" : " / 完全解と一致"}`
     );
     renderAll();
   }
@@ -969,18 +978,19 @@ function runBrowserUi() {
       if (winSet.has(i)) classes.push("is-win-line");
       let content = p === "." ? "" : p;
       let overlayHtml = "";
+      const isBest = p === "." && overlay.has(i) && overlay.get(i) === bestVal;
       if (p === "." && overlay.has(i)) {
         const v = overlay.get(i);
         classes.push(valueClass(v));
-        if (v === bestVal) classes.push("is-best");
-        overlayHtml += `<span class="ttt-eval">${v > 0 ? "+1" : v}</span>`;
+        if (isBest) classes.push("is-best");
+        overlayHtml += `<span class="ttt-eval">${isBest ? "★ " : ""}${v > 0 ? "+1" : v}</span>`;
       }
       if (p === "." && mcOverlay.has(i)) {
         const mc = mcOverlay.get(i);
         overlayHtml += `<span class="ttt-mc">${(mc.winRate * 100).toFixed(0)}%</span>`;
       }
       cells.push(
-        `<button type="button" class="${classes.join(" ")}" data-cell="${i}" aria-label="マス ${i}">
+        `<button type="button" class="${classes.join(" ")}" data-cell="${i}" aria-label="マス ${i}${isBest ? "（最善手の候補）" : ""}">
           <span class="ttt-piece ttt-piece-${p === "." ? "empty" : p}">${content}</span>
           ${overlayHtml}
         </button>`
@@ -1062,14 +1072,14 @@ function runBrowserUi() {
     const mcItems = lastMc
       ? lastMc.map(
           (m) =>
-            `${cellLabel(m.index)}: 勝率${(m.winRate * 100).toFixed(1)}% (w${m.wins}/d${m.draws}/l${m.losses})`
+            `${cellLabel(m.index)}: 推定スコア ${(m.winRate * 100).toFixed(1)}%（${m.wins}勝・${m.draws}分・${m.losses}敗）`
         )
       : ["（MC 未実行）"];
 
     setPanel(
       dsPanels,
       renderSet({ label: "現在の計測（選択トグル）", typeNote: "visited/memo/cut", items }) +
-        renderSet({ label: "モンテカルロ推定", typeNote: `N=${nEl?.value ?? TICTACTOE_CONFIG.defaultN}`, items: mcItems })
+        renderSet({ label: "モンテカルロ推定", typeNote: lastMc ? `N=${lastMc[0].n}` : "", items: mcItems })
     );
   }
 
@@ -1142,8 +1152,8 @@ function runBrowserUi() {
     ab: { el: toggleAbEl, kind: "checkbox" },
     memo: { el: toggleMemoEl, kind: "checkbox" },
     sym: { el: toggleSymEl, kind: "checkbox" },
-    mcn: { el: nEl, kind: "range" },
-    mcseed: { el: seedEl, kind: "number" },
+    mcn: { el: nEl, kind: "number", shareAlways: true },
+    mcseed: { el: seedEl, kind: "number", shareAlways: true },
   };
   mountShareLink({
     spec: urlSpec,
