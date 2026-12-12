@@ -43,7 +43,7 @@
         <li><code>Minimax</code>: <code>Evaluate</code>（枝刈りなしの素の Min-Max）と <code>EvaluateWithDepthLimit</code>（深さ制限つき）の 2 つの静的メソッドを持つ。</li>
       </ul>
       <p>
-        木そのものは、このファイルの外（呼び出す側や、デモの <code>js/maps/minimax-config.js</code>）で組み立てます。
+        木そのものは、このファイルの外（呼び出す側や、デモの <code>js/maps/minimax-tree.js</code>）で組み立てます。
         考え方は<a href="guide-minimax.html">くわしい解説</a>で図を使って説明しているので、ここではコードとの対応に絞って説明します。
       </p>
     </section>
@@ -132,7 +132,7 @@ public MmNode(string id, string label, MmKind kind, int? score = null)
       </div>
 
       <div class="cs-syntax">
-        <h3>2.4 再帰 ―― 呼び方は C と同じ</h3>
+        <h3 id="recursion">2.4 再帰呼び出し　子に進み、値を持って親に戻る</h3>
         <pre class="code-block cs-excerpt"><code>public static int Evaluate(MmNode n)
 {
     if (n.Kind == MmKind.Leaf)
@@ -146,10 +146,18 @@ public MmNode(string id, string label, MmKind kind, int? score = null)
         return best;
     }</code></pre>
         <p>
-          <code>Evaluate</code> の中から <code>Evaluate(child)</code> を呼んでいます。関数が自分自身を呼ぶ<strong>再帰</strong>で、
-          書き方も動き方も C の再帰関数と同じです。子が葉ならそこで止まり（<code>if (n.Kind == MmKind.Leaf) return ...;</code>）、
-          葉でなければ、さらにその子について同じ <code>Evaluate</code> を呼びます。<code>foreach</code>・<code>var</code> は第 9 回のとおりです。
+          <code>Evaluate(child)</code> は「この子の点数を求めて」と、同じメソッドを子に対して呼ぶ命令です。これを<strong>再帰呼び出し</strong>といいます。
+          親は子から値が返るまで、この行で待ちます。待っている間も、親の途中の値と <code>foreach</code> の続きは保存されます。
         </p>
+        <p>第4節の木で、最初の手 L を読んでみましょう。</p>
+        <ol>
+          <li><strong>葉まで進む。</strong> 根 → 手 L → 応手 L1 → 葉 L1a の順に呼びます。4回とも同じ <code>Evaluate</code> ですが、引数 <code>n</code> は毎回別の節点です。</li>
+          <li><strong>葉から1段戻る。</strong> L1a は葉なので <code>return n.Score ?? 0;</code> で 5 を L1 に返します。L1 は <code>Math.Max</code> で 5 を <code>best</code> に覚え、次の子 L1b を呼びます。L1b が 3 を返すと <code>best</code> は 5 のままです。</li>
+          <li><strong>親で続きを計算する。</strong> L1 の子をすべて調べたので、<code>return best;</code> で 5 を手 L に返します。手 L は MIN です。次の子 L2 から 9 を受け取り、小さい方の 5 を根に返します。</li>
+          <li><strong>根で残りの手を比べる。</strong> 根は手 L の 5 を覚えて手 M、手 R も調べます。戻り値は順に 3 と 7。根の <code>return best;</code> が 7 を <code>Main</code> に返して探索が終わります。</li>
+        </ol>
+        <p><a href="../algorithms/minimax.html?course=intro">既定の木で「1ステップ」を押す</a>と、「データ構造のようす」のコールスタックで、今の呼び出しがいちばん上に見えます。
+          L1a が 5 を返した直後、次に呼ばれる葉を予想してから進めてみましょう。</p>
       </div>
 
       <div class="cs-syntax">
@@ -264,7 +272,7 @@ if (depthLeft &lt;= 0)
     <section class="guide-section" id="s4" aria-labelledby="s4-h">
       <h2 id="s4-h">4. 呼び出してみる（Main と出力）</h2>
       <p>
-        デモの既定の木（<code>js/maps/minimax-config.js</code>）と同じ形の木を、<code>MmNode</code> を <code>new</code> して組み立てます。
+        デモの既定の木（<code>js/maps/minimax-tree.js</code>）と同じ形の木を、<code>MmNode</code> を <code>new</code> して組み立てます。
         葉は 12 枚、手は L・M・R の 3 つです。
       </p>
       <pre class="code-block"><code>using System;

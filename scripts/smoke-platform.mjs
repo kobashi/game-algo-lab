@@ -38,6 +38,7 @@ import { INTRO_QUIZ } from "../js/courses/intro-quiz.js";
 import { GLOSSARY } from "../js/platform/glossary-terms.js";
 import { ASSIGNMENTS, rngSeedUrlWarnings } from "../js/courses/intro-assignments.js";
 import { LCG_PRESETS } from "../js/maps/rng-seed-config.js";
+import { MINIMAX_ASSIGNMENT_LEAVES } from "../js/maps/minimax-assignment.js";
 import { GUIDES } from "../js/courses/intro-guides.js";
 import { CS_GUIDES } from "../js/courses/intro-csharp.js";
 import { buildSubmissionText, checkSubmissionUrl, parseDigit } from "../js/platform/submission.js";
@@ -71,6 +72,40 @@ assert.ok(idxes.size >= 2, "randomIndex spreads");
     assert.ok(move.winRate >= 0 && move.winRate <= 1);
   }
   assert.equal(moves.find((move) => move.index === 2).winRate, 1);
+}
+
+// 課題12は全員が、R が単独で最善 → 同点 → 候補から外れる境界を探せる。
+{
+  const boundaries = new Set();
+  const exercise = ASSIGNMENTS.minimax;
+  assert.equal(MINIMAX_ASSIGNMENT_LEAVES.length, 10);
+  for (const [d, leaves] of MINIMAX_ASSIGNMENT_LEAVES.entries()) {
+    assert.equal(leaves.length, 12);
+    assert.ok(leaves.every(Number.isInteger));
+    assert.ok(exercise.personal(d).includes(leaves.join(",")));
+    const move = (a, b, c, e) => Math.min(Math.max(a, b), Math.max(c, e));
+    const left = move(...leaves.slice(0, 4));
+    const middle = move(...leaves.slice(4, 8));
+    const rival = Math.max(left, middle);
+    const right = (x) => move(leaves[8], leaves[9], x, leaves[11]);
+    assert.notEqual(left, middle);
+    assert.ok(right(leaves[10]) > rival);
+    for (let x = leaves[10]; x > rival; x--) assert.ok(right(x) > rival);
+    assert.equal(right(rival), rival);
+    assert.ok(right(rival - 1) < rival);
+    boundaries.add(rival);
+
+    const urlAt = (x) => {
+      const scores = [...leaves];
+      scores[10] = x;
+      return "https://example.org/algorithms/minimax.html?leaves=" + scores.join(",");
+    };
+    const urls = { A: urlAt(rival), B: urlAt(rival - 1) };
+    assert.deepEqual(exercise.urlWarnings({ d, urls }), []);
+    assert.ok(exercise.urlWarnings({ d: (d + 1) % 10, urls }).length > 0);
+    assert.ok(exercise.urlWarnings({ d, urls: { ...urls, B: urls.A } }).length > 0);
+  }
+  assert.equal(boundaries.size, 10);
 }
 
 // --- grid ops ---
@@ -1188,7 +1223,8 @@ function mockControl(kind, value, extra = {}) {
         const hash = m[2] || "";
         const demoHtml = fs.readFileSync(`${root}/courses/${path}`, "utf8");
         const linkedControl = hash && demoHtml.includes(`id="${hash.slice(1)}"`);
-        assert.ok(hash === (params.length ? "#sim" : "") || linkedControl, `guide ${id}: デモリンクの移動先 (${href}${hash})`);
+        const digitField = hash === "#submit-d" && new URLSearchParams(query).get("course") === "intro" && ASSIGNMENTS[demo[1]]?.personal;
+        assert.ok(hash === (params.length ? "#sim" : "") || linkedControl || digitField, `guide ${id}: デモリンクの移動先 (${href}${hash})`);
       }
     }
   }
