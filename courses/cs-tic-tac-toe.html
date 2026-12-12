@@ -253,6 +253,9 @@ public static int TerminalValue(string board) =&gt; Winner(board) != null ? -1 :
         三目並べは 1 手ごとに手番が交代するので、「今、手番の人から見て盤面が終わっている」のは、<strong>直前に相手が 3 つ並べた</strong>ときだけです。
         自分が今まさに 3 つ並べて手番が回ってくることはないので、終局のときの評価は「負け（−1）」か「引き分け（0）」のどちらかにしかなりません。
       </p>
+      <p>
+        練習として、提出課題とは別の盤を 1 つ追います。上段が X X ・、中段が O ・ O、下段が空で、X の手番です。上段右に X を置くと、子の盤は上段が X X X で終局です。手番は O です。<code>TerminalValue</code> は −1 を返します。親は <code>int v = -Solve(child, ...);</code> で符号を戻し、+1 を受け取ります。この盤で値が +1 になるマスは上段右と中央です。下段左に置くと値は −1 です。
+      </p>
 
       <h3>3.3 メモ化: exact・lower・upper の 3 つのフラグ</h3>
       <pre class="code-block cs-excerpt"><code>int alphaOrig = alpha;

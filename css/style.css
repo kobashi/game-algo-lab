@@ -2253,6 +2253,15 @@ details.ds-block:not([open]) > .ds-title::before {
   pointer-events: none;
 }
 
+.ab-origin {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
 .andor-node.kind-leaf .mm-score {
   fill: var(--text);
 }

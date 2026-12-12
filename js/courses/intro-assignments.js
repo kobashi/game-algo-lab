@@ -1,4 +1,9 @@
 import { MINIMAX_ASSIGNMENT_LEAVES } from "../maps/minimax-assignment.js";
+import {
+  defaultLeafScores,
+  isOneSiblingSwap,
+} from "../maps/alpha-beta-tree.js";
+import { getPreset, TICTACTOE_CONFIG } from "../maps/tic-tac-toe-config.js";
 
 /**
  * 入門コースの提出課題（14 本）— 学生に見せる文の正本
@@ -146,6 +151,201 @@ function minimaxUrlWarnings({ d, urls }) {
   }
   if (target.A != null && target.B != null && target.B !== target.A - 1) {
     warnings.push({ id: "B", warn: "B の葉 R2a は A よりちょうど1小さい値です。" });
+  }
+  return warnings;
+}
+
+function sameMultiset(a, b) {
+  if (a.length !== b.length) return false;
+  const count = new Map();
+  for (const v of a) count.set(v, (count.get(v) ?? 0) + 1);
+  for (const v of b) {
+    const n = count.get(v) ?? 0;
+    if (n === 0) return false;
+    count.set(v, n - 1);
+  }
+  return true;
+}
+
+/**
+ * 課題13。注意文に既定の葉の並びは出さない。速度は比べない。
+ * @param {{ d: number | null, urls: Record<string, string> }} data
+ * @returns {{ id: string, warn: string }[]}
+ */
+function alphaBetaUrlWarnings(data) {
+  const defaults = defaultLeafScores();
+  const n = defaults.length;
+  const identity = defaults.map((_, i) => i);
+  /** @type {Record<string, { ok: boolean, clean: boolean, leaves: number[], src: number[], srcPresent: boolean } | null>} */
+  const parsed = { A: null, B: null };
+  /** @type {{ id: string, warn: string }[]} */
+  const warnings = [];
+
+  for (const id of ["A", "B"]) {
+    const raw = String(data.urls?.[id] ?? "").trim();
+    if (!raw) continue;
+    let url;
+    try {
+      url = new URL(raw);
+    } catch {
+      continue;
+    }
+    if (!url.pathname.endsWith("/alpha-beta.html")) continue;
+    const p = url.searchParams;
+    const leafRaw = p.get("leaves");
+    let leaves = defaults.slice();
+    let leavesOk = true;
+    if (leafRaw != null && leafRaw !== "") {
+      const parts = leafRaw.split(",").map((s) => s.trim());
+      const nums = parts.map((s) => (s === "" ? NaN : Number(s)));
+      if (parts.length !== n || nums.some((v) => !Number.isFinite(v))) {
+        leavesOk = false;
+        warnings.push({ id, warn: "葉の評価値を読み取れません" });
+      } else {
+        leaves = nums;
+      }
+    }
+    const srcRaw = p.get("src");
+    const srcPresent = srcRaw != null && srcRaw !== "";
+    let src = identity.slice();
+    let srcOk = true;
+    if (srcPresent) {
+      const parts = srcRaw.split(",").map((s) => Number(s.trim()));
+      const seen = new Set(parts);
+      if (
+        parts.length !== n
+        || parts.some((v) => !Number.isInteger(v) || v < 0 || v >= n)
+        || seen.size !== n
+      ) {
+        srcOk = false;
+        warnings.push({ id, warn: "葉の並びを読み取れません" });
+      } else {
+        src = parts;
+      }
+    }
+    if (!leavesOk || !srcOk) {
+      parsed[id] = { ok: false, clean: false, leaves, src, srcPresent };
+      continue;
+    }
+    let clean = true;
+    if (!sameMultiset(leaves, defaults)) {
+      clean = false;
+      warnings.push({ id, warn: "葉の値そのものは変えないでください" });
+    } else if (srcPresent && !src.every((origin, i) => leaves[i] === defaults[origin])) {
+      clean = false;
+      warnings.push({ id, warn: "入れ替えた枝と葉の値が対応していません" });
+    }
+    parsed[id] = { ok: true, clean, leaves, src, srcPresent };
+  }
+
+  const a = parsed.A;
+  const b = parsed.B;
+  if (!a?.ok || !b?.ok) return warnings;
+  const same = a.leaves.every((v, i) => v === b.leaves[i]) && a.src.every((v, i) => v === b.src[i]);
+  const aDefault = a.leaves.every((v, i) => v === defaults[i]) && (!a.srcPresent || a.src.every((v, i) => v === i));
+  if (same) {
+    warnings.push({ id: "A", warn: "URL A と URL B が同じ設定です" });
+    warnings.push({ id: "B", warn: "URL A と URL B が同じ設定です" });
+  }
+  if (!aDefault) warnings.push({ id: "A", warn: "A は既定の並びにしてください" });
+  if (!same && aDefault && a.clean && b.clean && !isOneSiblingSwap(defaults, b.leaves)) {
+    warnings.push({ id: "B", warn: "B は同じ親の下の枝を一組だけ入れ替えてください" });
+  }
+  return warnings;
+}
+
+function tttFlag(p, key) {
+  const v = p.get(key);
+  if (v == null || v === "") return "off";
+  const t = v.trim().toLowerCase();
+  if (t === "1" || t === "true" || t === "on") return "on";
+  if (t === "0" || t === "false" || t === "off") return "off";
+  return "bad";
+}
+
+function tttNumber(p, key, fallback) {
+  const v = p.get(key);
+  if (v == null || v === "") return fallback;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : "bad";
+}
+
+/**
+ * 課題14。注意文に最善手や訪問回数は出さない。チェック欄が無い URL はオフ。
+ * 盤面が無い URL は、プリセットの盤面として読む。
+ * @param {{ d: number | null, urls: Record<string, string> }} data
+ * @returns {{ id: string, warn: string }[]}
+ */
+function ticTacToeUrlWarnings(data) {
+  const openCorner = getPreset("open-corner").board;
+  const defaultN = TICTACTOE_CONFIG.defaultN;
+  const defaultSeed = TICTACTOE_CONFIG.defaultSeed;
+  /** @type {Record<string, { ok: boolean, board: string, ab: string, memo: string, sym: string, n: number | "bad", seed: number | "bad" } | null>} */
+  const parsed = { A: null, B: null };
+  /** @type {{ id: string, warn: string }[]} */
+  const warnings = [];
+
+  for (const id of ["A", "B"]) {
+    const raw = String(data.urls?.[id] ?? "").trim();
+    if (!raw) continue;
+    let url;
+    try {
+      url = new URL(raw);
+    } catch {
+      continue;
+    }
+    if (!url.pathname.endsWith("/tic-tac-toe.html")) continue;
+    const p = url.searchParams;
+    let board;
+    const boardRaw = p.get("board");
+    if (boardRaw != null && boardRaw !== "") {
+      if (!/^[XO.]{9}$/.test(boardRaw)) {
+        warnings.push({ id, warn: "盤面を読み取れません" });
+        parsed[id] = null;
+        continue;
+      }
+      board = boardRaw;
+    } else {
+      const presetId = p.get("preset");
+      board = getPreset(presetId == null || presetId === "" ? "empty" : presetId).board;
+    }
+    const ab = tttFlag(p, "ab");
+    const memo = tttFlag(p, "memo");
+    const sym = tttFlag(p, "sym");
+    const n = tttNumber(p, "mcn", defaultN);
+    const seed = tttNumber(p, "mcseed", defaultSeed);
+    if (ab === "bad") warnings.push({ id, warn: "α-β の指定を読み取れません" });
+    parsed[id] = { ok: ab !== "bad" && n !== "bad" && seed !== "bad", board, ab, memo, sym, n, seed };
+  }
+
+  const a = parsed.A;
+  const b = parsed.B;
+  if (!a || !b) return warnings;
+  const same = a.board === b.board && a.ab === b.ab && a.memo === b.memo && a.sym === b.sym && a.n === b.n && a.seed === b.seed;
+  if (same) {
+    warnings.push({ id: "A", warn: "URL A と URL B が同じ設定です" });
+    warnings.push({ id: "B", warn: "URL A と URL B が同じ設定です" });
+  }
+  if (a.board !== b.board) {
+    warnings.push({ id: "A", warn: "A と B の盤面が違います" });
+    warnings.push({ id: "B", warn: "A と B の盤面が違います" });
+  }
+  for (const id of ["A", "B"]) {
+    const row = parsed[id];
+    if (!row) continue;
+    if (row.board !== openCorner) {
+      warnings.push({ id, warn: "盤面が「初手: 隅」ではありません。プリセットに戻してから保存してください。" });
+    }
+    if (row.memo !== "off" || row.sym !== "off") {
+      warnings.push({ id, warn: "メモ化と対称性除去はオフにしてください" });
+    }
+    if (row.n !== defaultN || row.seed !== defaultSeed) {
+      warnings.push({ id, warn: "モンテカルロの設定は変えないでください" });
+    }
+  }
+  if (!same && (a.ab !== "off" || b.ab !== "on")) {
+    warnings.push({ id: "A", warn: "A は α-β をオフ、B はオンにしてください" });
+    warnings.push({ id: "B", warn: "A は α-β をオフ、B はオンにしてください" });
   }
   return warnings;
 }
@@ -424,7 +624,7 @@ export const ASSIGNMENTS = {
 
   "alpha-beta": {
     number: 13,
-    draftVersion: 2,
+    draftVersion: 3,
     title: "読む順番を変えて枝刈りを比べる",
     question: "同じ木の枝を一組だけ入れ替えると、読む葉の数や省略する枝はどう変わりますか。",
     condition: "A は既定の並びです。B は A から、同じ親の下にある枝を一組だけ入れ替えます。葉の値そのものは変えません。",
@@ -439,18 +639,19 @@ export const ASSIGNMENTS = {
       { id: "A", label: "既定の並びで再生した設定" },
       { id: "B", label: "A から同じ親の下の枝を一組だけ入れ替えた設定" },
     ],
-    observe: "入れ替えた枝。A と B の根の値、読んだ葉の数、省略された枝。葉の数が同じなら、どの枝を省略したかも比べます。",
+    observe: "入れ替えた枝。A と B の根の値、読んだ葉の数、省略された枝。交換した葉まで探索が届いたか。届かなかった場合は、どの親で、何と何を比べて止まったか。",
     discussPrompt: "予想と実測を比べ、どの比較で読むのをやめられたか、根の値が保たれる理由を書く",
     discuss: [
       "良い手を先に読むと刈りが増える理由",
       "どちらの並びでも根の値が同じ理由",
     ],
     example: "`alpha-beta.html?leaves=…`",
+    urlWarnings: alphaBetaUrlWarnings,
   },
 
   "tic-tac-toe": {
     number: 14,
-    draftVersion: 2,
+    draftVersion: 3,
     title: "三目並べの応手を完全解析する",
     question: "先手 X が隅に置いたとき、後手 O はどこに置くとよいですか。α-β 枝刈りを使うと、最善手の候補や訪問回数はどうなりますか。",
     condition: "プリセットは「初手: 隅 (X)」。盤面は同じまま、メモ化・対称性除去はどちらもオフにし、A と B で α-β 枝刈りだけを切り替えます。",
@@ -472,6 +673,7 @@ export const ASSIGNMENTS = {
       "候補のマスに出る値は、どちらの手番から見た評価か",
       "評価に影響しない枝を省ける理由",
     ],
-    example: "`tic-tac-toe.html?preset=open-corner&ab=…`",
+    example: "`tic-tac-toe.html?preset=open-corner&board=…&ab=…`",
+    urlWarnings: ticTacToeUrlWarnings,
   },
 };
