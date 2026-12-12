@@ -38,7 +38,7 @@
       </div>
     </details>
 
-    <div class="demo-workspace">
+    <div class="demo-workspace mm-workspace">
       <div class="demo-game-group">
         <div class="demo-board">
           <div class="canvas-panel tree-panel">
@@ -56,6 +56,9 @@
             </div>
           </div>
         </div>
+
+        <div id="status" class="status-log mm-step-status" role="status">準備完了</div>
+        <div id="result-compare" class="result-compare" hidden></div>
 
         <aside class="controls-panel demo-controls">
           <div class="controls-toolbar">
@@ -110,9 +113,6 @@
             <label class="ttt-check"><input type="checkbox" id="loop" /> 繰り返し</label>
           </div>
           <p class="footer-muted">葉は12個。左クリックで＋1、右クリックで−1。数字は「葉の評価値」でも変更できます。</p>
-
-          <div id="status" class="status-log" role="status">準備完了</div>
-          <div id="result-compare" class="result-compare" hidden></div>
         </aside>
       </div>
 

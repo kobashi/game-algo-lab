@@ -257,16 +257,23 @@ function resetState() {
 
 function relayout() {
   const packed = layoutTreeShared(nodes, rootId, {
-    nodeWidth: 100,
-    nodeHeight: 48,
-    gapX: 16,
-    gapY: 76,
-    pad: 28,
+    nodeWidth: 124,
+    nodeHeight: 72,
+    gapX: 14,
+    gapY: 104,
+    pad: 24,
   });
   layout = packed.layout;
   NODE_W = packed.nodeWidth;
   NODE_H = packed.nodeHeight;
-  applySvgSize(svg, packed.width, packed.height);
+  applySvgSize(svg, packed.width, packed.height, { fit: false });
+  if (svg) {
+    const w = Math.round(packed.width);
+    const h = Math.round(packed.height);
+    svg.style.width = `${w}px`;
+    svg.style.height = `${h}px`;
+    svg.style.maxWidth = "none";
+  }
 }
 
 function nodeClass(id) {
@@ -276,6 +283,27 @@ function nodeClass(id) {
   if (value[id] !== null) parts.push("is-valued");
   if (cutOff.has(id)) parts.push("is-cutoff");
   return parts.join(" ");
+}
+
+function revealActive() {
+  const viewport = document.getElementById("tree-viewport");
+  if (!viewport || !svg) return;
+  const currentId = callStack.length ? callStack[callStack.length - 1].id : rootId;
+  const g = svg.querySelector(`.andor-node[data-id="${currentId}"]`);
+  if (!g) return;
+  const nodeRect = g.getBoundingClientRect();
+  const viewRect = viewport.getBoundingClientRect();
+  const pad = 16;
+  if (nodeRect.top < viewRect.top + pad) {
+    viewport.scrollTop -= viewRect.top + pad - nodeRect.top;
+  } else if (nodeRect.bottom > viewRect.bottom - pad) {
+    viewport.scrollTop += nodeRect.bottom - (viewRect.bottom - pad);
+  }
+  if (nodeRect.left < viewRect.left + pad) {
+    viewport.scrollLeft -= viewRect.left + pad - nodeRect.left;
+  } else if (nodeRect.right > viewRect.right - pad) {
+    viewport.scrollLeft += nodeRect.right - (viewRect.right - pad);
+  }
 }
 
 function draw() {
@@ -318,14 +346,15 @@ function draw() {
     nodeEls.push(`
       <g class="${nodeClass(n.id)}" data-id="${n.id}">
         <rect x="${x}" y="${y}" width="${NODE_W}" height="${NODE_H}" rx="${rx}" ry="${rx}" />
-        <text class="andor-kind" x="${p.x}" y="${p.y - 10}">${badge}</text>
-        <text class="andor-label" x="${p.x}" y="${p.y + 4}">${escapeXml(n.label)}</text>
-        <text class="mm-score" x="${p.x}" y="${p.y + 16}">${escapeXml(scoreText)}</text>
+        <text class="andor-kind" x="${p.x}" y="${p.y - 20}">${badge}</text>
+        <text class="andor-label" x="${p.x}" y="${p.y + 1}">${escapeXml(n.label)}</text>
+        <text class="mm-score" x="${p.x}" y="${p.y + 22}">${escapeXml(scoreText)}</text>
       </g>
     `);
   }
 
   svg.innerHTML = `<g class="andor-edges">${edges.join("")}</g><g class="andor-nodes">${nodeEls.join("")}</g>`;
+  revealActive();
   svg.querySelectorAll(".kind-leaf").forEach((g) => {
     g.addEventListener("click", () => {
       const id = g.getAttribute("data-id");
