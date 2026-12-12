@@ -4,6 +4,7 @@
  */
 
 import { INITIAL_TREE } from "./maps/minimax-tree.js";
+import { MINIMAX_ASSIGNMENT_LEAVES } from "./maps/minimax-assignment.js";
 import { setPanel, renderCallStack, renderSet } from "./ds-viz.js";
 import {
   createStatus,
@@ -19,6 +20,7 @@ import {
   bindSpeedScaleControl,
   delayFromSpeedScale,
   mountGlossary,
+  parseDigit,
 } from "./platform/index.js";
 
 mountTopicShellFromDataset();
@@ -664,6 +666,30 @@ document.getElementById("btn-leaves-default")?.addEventListener("click", () => {
   restartSearch();
   setStatus("既定の葉に戻しました");
 });
+
+const digitEl = /** @type {HTMLInputElement | null} */ (document.getElementById("submit-d"));
+if (digitEl && leavesEl && depthEl) {
+  const applyBoard = document.createElement("button");
+  applyBoard.type = "button";
+  applyBoard.className = "btn btn-ghost btn-sm";
+  applyBoard.textContent = "この番号の初期盤面をセット";
+  const updateButton = () => {
+    applyBoard.disabled = parseDigit(digitEl.value) == null;
+  };
+  updateButton();
+  digitEl.addEventListener("input", updateButton);
+  document.getElementById("submit-cond").after(applyBoard);
+  applyBoard.addEventListener("click", () => {
+    const digit = parseDigit(digitEl.value);
+    if (digit == null) return;
+    leavesEl.value = MINIMAX_ASSIGNMENT_LEAVES[digit].join(",");
+    depthEl.value = "3";
+    prevRootV = null;
+    restartSearch();
+    leavesEl.focus();
+    setStatus(`末尾 ${digit} の初期盤面をセットしました。「再生」で最善手を確認しましょう。`);
+  });
+}
 
 if (leavesEl) leavesEl.value = defaultLeavesString();
 if (depthEl) depthEl.value = "3";

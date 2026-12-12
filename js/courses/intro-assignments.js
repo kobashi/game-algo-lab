@@ -1,3 +1,5 @@
+import { MINIMAX_ASSIGNMENT_LEAVES } from "../maps/minimax-assignment.js";
+
 /**
  * 入門コースの提出課題（14 本）— 学生に見せる文の正本
  *
@@ -114,6 +116,38 @@ export function rngSeedUrlWarnings(data) {
     }
   }
   return out;
+}
+
+function minimaxUrlWarnings({ d, urls }) {
+  if (d == null) return [];
+  const board = MINIMAX_ASSIGNMENT_LEAVES[d];
+  const warnings = [];
+  const target = {};
+  for (const id of ["A", "B"]) {
+    let url;
+    try {
+      url = new URL(urls[id]);
+    } catch {
+      continue; // 空欄や URL の書式は提出票側で確認する。
+    }
+    if (!url.pathname.endsWith("/minimax.html")) continue;
+    if ((url.searchParams.get("depth") ?? "3") !== "3") {
+      warnings.push({ id, warn: "深さ制限を3にして再生してください。" });
+    }
+    const leaves = (url.searchParams.get("leaves") ?? "").split(",")
+      .map((s) => s.trim() === "" ? NaN : Number(s));
+    if (leaves.length !== board.length || board.some((v, i) => i !== 10 && leaves[i] !== v)) {
+      warnings.push({ id, warn: "番号の初期盤面をセットし、左から11番目の葉 R2a だけを変更してください。" });
+    } else if (!Number.isInteger(leaves[10]) || leaves[10] >= board[10]) {
+      warnings.push({ id, warn: "葉 R2a を初期値から1ずつ下げてください。" });
+    } else {
+      target[id] = leaves[10];
+    }
+  }
+  if (target.A != null && target.B != null && target.B !== target.A - 1) {
+    warnings.push({ id: "B", warn: "B の葉 R2a は A よりちょうど1小さい値です。" });
+  }
+  return warnings;
 }
 
 /** @type {Record<string, Assignment>} */
@@ -362,29 +396,30 @@ export const ASSIGNMENTS = {
 
   minimax: {
     number: 12,
-    draftVersion: 2,
-    title: "最善手を変える最小の変更",
+    draftVersion: 3,
+    title: "手 R が最善手の候補から外れる境界を探す",
     question: "葉 R2a を 1 ずつ下げると、どこで手 R が最善手の候補から外れますか。",
-    operationLink: { targetId: "mm-leaf-controls", label: "デモの「葉の評価値」を開く" },
-    condition: "既定の葉から始め、深さ制限は「3（制限なし・葉まで）」。変えるのは葉 R2a だけです。同点なら、画面で左の手が選ばれても、同点のすべての手を最善手の候補とします。",
+    operationLink: { targetId: "submit-d", label: "学籍番号の末尾を入力して始める" },
+    condition: "自分の番号の初期盤面から始め、深さ制限は「3（制限なし・葉まで）」にします。同点の手はすべて候補に数えます。",
     hintTitle: "予想してから確かめる",
     hint: [
-      "「既定の葉に戻す」→「再生」。まず、手 R の値を決める応手と、R の次に値が高い手を探します。",
-      "「葉の評価値」の左から11番目（葉 R2a）だけを 1 下げます。入力欄の外を押し、「再生」して結果の「最善手」と同点表示を読みます。手 R が候補に残る最後の値と、その次の値を探します。",
-      "A の値にして結果を確認し、提出票の A で「今の設定を入れる」を押します。B の値でも同じように確認し、B に入れます。",
+      "学籍番号の末尾を入力し、「この番号の初期盤面をセット」→「再生」。手 L と手 M のうち、どちらが手 R に追いつきそうですか。",
+      "「葉の評価値」の左から11番目（葉 R2a）だけを 1 下げ、入力欄の外を押して「再生」します。結果の「最善手」を同点の手まで読み、R が初めて候補から外れたら止めます。その設定を URL B の「今の設定を入れる」で記録します。",
+      "葉 R2a を 1 戻して再生し、R が候補に入ることを確認します。この設定を URL A に記録します。",
     ],
-    personal: null,
+    personal: (d) => `初期盤面の葉（左から順） ${MINIMAX_ASSIGNMENT_LEAVES[d].join(",")}`,
     urls: [
       { id: "A", label: "葉 R2a を下げても手 R が最善手の候補に残る最後の設定" },
       { id: "B", label: "A から葉 R2a をさらに 1 下げ、手 R が候補から外れる設定" },
     ],
-    observe: "A と B の葉 R2a の値、根の値、最善手の候補。同点なら候補をすべて書きます。",
+    observe: "A と B を各1行で「葉 R2a＝＿、根の評価値＝＿、最善手の候補＝＿」と書きます。同点なら候補をすべて書きます。",
     discussPrompt: "葉の値がどの MAX と MIN を通り、どの手との比較で R が最善手の候補から外れたか",
     discuss: [
       "どの葉が答えを決めているか",
       "その葉を変えても答えが変わらない範囲がある理由",
     ],
     example: "`minimax.html?leaves=…`",
+    urlWarnings: minimaxUrlWarnings,
   },
 
   "alpha-beta": {
