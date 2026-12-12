@@ -2257,6 +2257,55 @@ details.ds-block:not([open]) > .ds-title::before {
   fill: var(--text);
 }
 
+/* Min-Max: 評価値は縮小せず、ステップの説明は木の直下に残す */
+.mm-workspace .tree-viewport {
+  /* 既定の木（約 28rem）は枠に収める。説明と 1ステップの分は画面に残す */
+  max-height: min(28rem, calc(100svh - 16rem));
+  min-height: min(12rem, 28vh);
+  overflow: auto;
+}
+
+.mm-workspace .mm-svg .mm-score {
+  font-size: 18px;
+}
+
+.mm-workspace .mm-svg .andor-kind {
+  font-size: 12px;
+}
+
+.mm-workspace .mm-svg .andor-label {
+  font-size: 14px;
+}
+
+.mm-workspace .mm-step-status {
+  margin: 0.35rem 0 0;
+  padding: 0.65rem 0.8rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  background: #121820;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.mm-workspace .result-compare {
+  max-height: 11rem;
+  overflow: auto;
+  font-size: 0.95rem;
+}
+
+.mm-workspace #ds-panels {
+  max-height: min(28vh, 14rem);
+  overflow: auto;
+}
+
+.mm-workspace .call-frame {
+  font-size: 0.95rem;
+}
+
+.mm-workspace .call-detail {
+  font-size: 0.9rem;
+}
+
 .andor-node.kind-leaf {
   cursor: pointer;
 }

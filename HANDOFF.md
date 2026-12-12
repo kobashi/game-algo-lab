@@ -1,9 +1,12 @@
 # Game Algo Lab — セッション引き継ぎ
 
-最終更新: 2026-11-30（ready **112** · Release **v0.20.0**）\
+最終更新: 2026-12-12（ready **112** · Release **v0.20.0**）  
+
 パス: `~/Project`（`/Users/nagoyabunridaigakujouhoumediagakuka/Project`）  
 Pages: https://kobashi.github.io/game-algo-lab/  
 Release: https://github.com/kobashi/game-algo-lab/releases/tag/v0.20.0
+
+**2026-12-12 Min-Max のステップ説明と評価値を見やすくする（Grok）** — 1ステップの説明を木のすぐ下に置いた。木は枠の中だけでスクロールし、評価中の節点はその枠に残る。節点の評価値は 18px で、木全体を縮めずに描く。幅 1280 と 390 でページの横スクロールは出なかった。minimax は修正 8→9。リリースは切らない。
 
 **2026-11-30 入門課題12〜14のレビュー対応（実装 Codex、再レビュー Grok）**　課題12は同じ葉を1ずつ下げ、同点から最善手の候補が変わる境界を説明する。課題13は同じ親の下で枝を一組交換し、実際に省略した枝と評価した葉の数を比べる。課題14は初手が隅の盤面でα-βのオン・オフを比較する。MCは発展とし、整数の試行回数・推定スコア・共有URLの復元を修正した。[レビューとGrokへの確認事項](docs/reviews/2026-11-30-intro-ai-topics-review.md)
 
