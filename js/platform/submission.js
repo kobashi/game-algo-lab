@@ -145,7 +145,7 @@ function sectionHtml(a, topicId) {
           <input type="number" id="submit-d" class="mc-num" min="0" max="9" step="1" inputmode="numeric" />
           <p class="exercise-line" id="submit-cond" aria-live="polite"></p>
         </div>`
-            : `<p class="exercise-line"><strong>個人条件:</strong> なし（条件は自分で決める）</p>`
+            : `<p class="exercise-line"><strong>個人条件:</strong> なし</p>`
         }
         <p class="exercise-label">提出するもの</p>
         <ul class="exercise-list">
@@ -223,7 +223,7 @@ export function mountSubmission(a, topicId, doc = typeof document !== "undefined
   else return;
 
   const $ = (id) => /** @type {HTMLInputElement | HTMLTextAreaElement | null} */ (doc.getElementById(id));
-  const storeKey = STORE_PREFIX + topicId;
+  const storeKey = STORE_PREFIX + topicId + (a.draftVersion ? `:v${a.draftVersion}` : "");
   const draft = load(storeKey, { urls: {}, observe: "", discuss: "", event: "", code: "" });
   const dEl = $("submit-d");
   const condEl = doc.getElementById("submit-cond");

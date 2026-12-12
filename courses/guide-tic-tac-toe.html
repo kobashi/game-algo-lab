@@ -259,11 +259,12 @@
       <p>
         完全解析はいつでも正しい答えを出せますが、局面がもっと多いゲーム（将棋やオセロなど）では、全部読み切るのは現実的ではありません。
         そこで使われるのが<span class="term" data-term="monte-carlo">モンテカルロ法</span>です。
-        残りの手を全部ランダムに打ってしまい、勝ち・引き分け・負けの結果を何回も試して、勝率で局面の良さを見積もります。
-        <span class="term" data-term="trial-count">試行回数N</span>が少ないと、たまたまの結果に引きずられて、本当の最善手を見誤ることがあります。
+        残りの手をランダムに打ち、勝ちを1点、引き分けを0.5点、負けを0点として平均を出します。これがデモの<strong>推定スコア</strong>です。
+        <span class="term" data-term="trial-count">試行回数N</span>が少ないと、たまたまの結果に引きずられやすくなります。
+        試行を増やすほどランダムに打つ場合の平均点を見積もりやすくなります。お互いが最善を尽くすと考える完全解析とは、前提が違います。
       </p>
       <figure class="guide-figure">
-        <svg viewBox="0 0 640 272" role="img" aria-label="ダブルリーチ罠という局面での、モンテカルロ法の勝率推定の棒グラフ。N=30では手5と手6の勝率が僅差だが、N=5000では手6がはっきり高くなる">
+        <svg viewBox="0 0 640 272" role="img" aria-label="ダブルリーチ罠という局面での、モンテカルロ推定スコアの棒グラフ。N=30では手5と手6のスコアが僅差だが、N=5000では手6がはっきり高くなる">
           <text x="320" y="18" font-size="14" fill="#9aabbf" text-anchor="middle">ある局面（ダブルリーチ罠）でのモンテカルロ推定の例</text>
           <line x1="50" y1="220" x2="600" y2="220" stroke="#5a6a80" stroke-width="2" />
           <text x="180" y="40" font-size="15" fill="#e8eef6" text-anchor="middle" font-weight="bold">N=30（ばらつきが大きい）</text>
@@ -276,7 +277,7 @@
 
           <line x1="330" y1="60" x2="330" y2="220" stroke="#3d4f66" stroke-dasharray="4 4" />
 
-          <text x="480" y="40" font-size="15" fill="#e8eef6" text-anchor="middle" font-weight="bold">N=5000（真の勝率に近い）</text>
+          <text x="480" y="40" font-size="15" fill="#e8eef6" text-anchor="middle" font-weight="bold">N=5000（試行が多い）</text>
           <rect x="440" y="105" width="50" height="115" fill="#5b9fd4" />
           <rect x="520" y="73" width="50" height="147" fill="#6bcb8f" />
           <text x="465" y="97" font-size="14" fill="#e8eef6" text-anchor="middle" font-weight="bold">65.7%</text>
@@ -286,7 +287,7 @@
           <text x="578" y="92" font-size="18" fill="#f2cc8f">★</text>
           <text x="330" y="262" font-size="14" fill="#9aabbf" text-anchor="middle">★ = 完全解析での本当の最善手（手6）</text>
         </svg>
-        <figcaption>図5　「ダブルリーチ罠」という局面での、モンテカルロ推定の例。N=30だと手5と手6の勝率が僅差で、手5の方が高く出ています。N=5000まで増やすと、本当の最善手である手6がはっきり高くなります。</figcaption>
+        <figcaption>図5　「ダブルリーチ罠」でシードを20にした例。N=30では手5の推定スコアがわずかに高く、N=5000では完全解析で最善の手6のスコアが高くなりました。</figcaption>
       </figure>
     </section>
 
@@ -299,20 +300,20 @@
         <li>訪問する局面はとても多い（素の全探索549,945）。α-βの枝刈りは実在ゲームでも効く（30,709に減る）</li>
         <li>メモ化・転置表は、同じ局面を何度も読まないようにする</li>
         <li>対称性除去は、回転・裏返し8通りをまとめて扱う（5,478→765）</li>
-        <li>モンテカルロ法は、ランダムな試しを何回も行い、勝率で見積もる。試行回数が少ないと間違えることがある</li>
+        <li>モンテカルロ法は、ランダムに打ったときの平均点を見積もる。試行回数やシードで推奨手が変わることがある</li>
       </ul>
       <div class="guide-note">
-        <strong>考えてみよう:</strong> モンテカルロ法が完全解析と同じ手を選ぶには、何回くらい試せばよいでしょうか。
-        デモでプリセットと試行回数N・シードをいろいろ変えて、「解析」の結果と「MC実行」の結果を見比べてみましょう（提出課題14のテーマです）。
+        <strong>提出課題14</strong>では、<a href="../algorithms/tic-tac-toe.html?course=intro&amp;preset=open-corner#ttt-analysis-controls">「初手: 隅 (X)」の盤面</a>で、後手Oが応じる場所を予想します。
+        盤面を変えず、α-βをオフにして「解析」、次にα-βだけをオンにして「解析」します。盤面の★が付く場所、根の値、訪問局面の回数を比べます。
       </div>
     </section>
 
     <section class="guide-try" aria-labelledby="try-h">
       <h2 id="try-h">やってみよう</h2>
       <ol>
-        <li><a href="../algorithms/tic-tac-toe.html?course=intro&amp;preset=empty#sim">空盤で「解析」</a>して、根の値が「引き分け」になることを確かめる。</li>
-        <li><a href="../algorithms/tic-tac-toe.html?course=intro&amp;preset=empty&amp;ab=1#sim">α-β法をONにして「解析」</a>し、訪問局面数が減ることを確かめる。「8構成を比較」も押して、メモ化・対称性除去を加えるとどうなるか見る。</li>
-        <li><a href="../algorithms/tic-tac-toe.html?course=intro&amp;preset=double-threat&amp;mcn=30&amp;mcseed=20#sim">ダブルリーチ罠でMC実行</a>し、N=30の勝率と、N=5000に変えたときの勝率を見比べる。</li>
+        <li><a href="../algorithms/tic-tac-toe.html?course=intro&amp;preset=empty#ttt-analysis-controls">空盤で「解析」</a>して、根の値が「引き分け」になることを確かめる。</li>
+        <li><a href="../algorithms/tic-tac-toe.html?course=intro&amp;preset=empty&amp;ab=1#ttt-analysis-controls">α-β法をオンにして「解析」</a>し、訪問局面の回数が減ることを確かめる。</li>
+        <li>発展。<a href="../algorithms/tic-tac-toe.html?course=intro&amp;preset=double-threat&amp;mcn=30&amp;mcseed=20#mc-n">ダブルリーチ罠</a>で「MC 実行」。シード20のまま「MC 試行 N」を5000に変えて再実行し、推定スコアと推奨手を見比べる。</li>
       </ol>
       <div class="guide-check">
         <p><strong>確かめよう</strong></p>
@@ -326,7 +327,7 @@
         </details>
         <details>
           <summary>問3. モンテカルロ法の試行回数Nを増やすと、見積もりの精度はどうなる？</summary>
-          <p>本当の勝率に近づく（正確になる）。ただし、計算の時間はかかるようになる。</p>
+          <p>ランダムに打った場合の平均点を見積もりやすくなります。計算時間は増えます。完全解析と同じ手を選ぶかは、ランダムに打つ場合とお互いが最善を尽くす場合の違いにもよります。</p>
         </details>
       </div>
     </section>

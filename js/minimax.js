@@ -629,6 +629,12 @@ btnReset?.addEventListener("click", () => {
   resetState();
   setStatus("探索をリセットしました（葉の値と深さ制限は維持）");
 });
+document.getElementById("btn-leaves-default")?.addEventListener("click", () => {
+  if (!leavesEl) return;
+  leavesEl.value = defaultLeavesString();
+  restartSearch();
+  setStatus("既定の葉に戻しました");
+});
 
 if (leavesEl) leavesEl.value = defaultLeavesString();
 if (depthEl) depthEl.value = "3";

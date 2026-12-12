@@ -474,8 +474,8 @@ export const TOPIC_META = {
   },
   "and-or": { maturity: "revised", revisions: 1, updated: "2026-07-19" },
 
-  minimax: { maturity: "revised", revisions: 7, updated: "2026-09-28" },
-  "alpha-beta": { maturity: "revised", revisions: 7, updated: "2026-10-13" },
+  minimax: { maturity: "revised", revisions: 8, updated: "2026-11-30" },
+  "alpha-beta": { maturity: "revised", revisions: 8, updated: "2026-11-30" },
   "monte-carlo": { maturity: "revised", revisions: 1, updated: "2026-07-19" },
   "multi-armed-bandit": {
     maturity: "revised",
@@ -485,7 +485,7 @@ export const TOPIC_META = {
   bandit: { maturity: "revised", revisions: 1, updated: "2026-07-19" },
   collision: { maturity: "revised", revisions: 2, updated: "2026-07-17" },
   fsm: { maturity: "revised", revisions: 8, updated: "2026-11-27" },
-  "tic-tac-toe": { maturity: "revised", revisions: 5, updated: "2026-10-13" },
+  "tic-tac-toe": { maturity: "revised", revisions: 6, updated: "2026-11-30" },
   mcts: { maturity: "oneshot", revisions: 0, updated: "2026-07-21" },
   nim: { maturity: "oneshot", revisions: 0, updated: "2026-07-19" },
   chopsticks: { maturity: "revised", revisions: 1, updated: "2026-07-19" },

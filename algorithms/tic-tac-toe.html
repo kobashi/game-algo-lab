@@ -46,7 +46,8 @@
               <span><i class="swatch swatch-leaf-t"></i>勝ち（緑）</span>
               <span><i class="swatch swatch-path"></i>引き分け（黄）</span>
               <span><i class="swatch swatch-leaf-f"></i>負け（赤）</span>
-              <span>マス内 % = モンテカルロ推定勝率</span>
+              <span>★ = 完全解析での最善手の候補</span>
+              <span>マス内 % = MC の推定スコア（勝ち1点・引き分け0.5点・負け0点の平均）</span>
             </div>
             <p id="reachable-note" class="ttt-reachable-note"></p>
           </div>
@@ -55,7 +56,7 @@
         <aside class="controls-panel demo-controls">
           <div class="controls-toolbar">
             <div class="controls-toolbar-main">
-              <div class="controls-group">
+              <div class="controls-group" id="ttt-analysis-controls" tabindex="-1">
                 <span class="controls-label">局面</span>
                 <div class="control-row preset-row">
                   <label class="controls-label" for="preset">プリセット</label>
@@ -84,8 +85,9 @@
 
             <div class="controls-group-paint mc-params ttt-toggle-row">
               <label class="controls-label" for="mc-n"><span class="term" data-term="monte-carlo">MC</span> 試行 N</label>
-              <input type="range" id="mc-n" class="ttt-range" min="10" max="10000" value="100" step="10" />
-              <input type="number" id="mc-seed" class="mc-num" min="1" max="99999" value="7" step="1" title="乱数シード" />
+              <input type="number" id="mc-n" class="mc-num" min="10" max="10000" value="100" step="1" inputmode="numeric" />
+              <label class="controls-label" for="mc-seed">MC シード</label>
+              <input type="number" id="mc-seed" class="mc-num" min="1" max="99999" value="7" step="1" inputmode="numeric" />
               <button type="button" id="btn-mc-run" class="btn btn-ghost">MC 実行</button>
             </div>
 

@@ -3592,6 +3592,9 @@ details.ds-block:not([open]) > .ds-title::before {
 }
 
 #fsm-transition-table,
+#mm-leaf-controls,
+#ab-order-controls,
+#ttt-analysis-controls,
 #diagram-heading {
   scroll-margin-top: 7rem;
 }
