@@ -18,7 +18,7 @@
       <h1>α-β 法</h1>
       <p class="page-header-lead">
         Min-Max に <strong><span class="term" data-term="alpha">α</span>（下限）・<span class="term" data-term="beta">β</span>（上限）</strong> の窓を付け、答えに効かない<span class="term" data-term="pruning">枝を刈る</span>。
-        返す値は Min-Max と同じ。<span class="term" data-term="game-tree">ゲーム木</span>は <code>js/maps/alpha-beta-tree.js</code>。
+        根から返る値は Min-Max と同じです。途中で打ち切った節点は、上限または下限を返します。<span class="term" data-term="game-tree">ゲーム木</span>は <code>js/maps/alpha-beta-tree.js</code>。
         前段: <a href="minimax.html?course=intro">Min-Max 探索</a>。次: <a href="tic-tac-toe.html?course=intro">三目並べ</a>。
       </p>
     </div>
@@ -87,7 +87,8 @@
               </div>
               <label class="controls-label" for="ab-leaves">葉の評価値（左からカンマ区切り）</label>
               <input type="text" id="ab-leaves" class="mm-leaves-input" value="5,3,7,9,4,2,1,3,6,8,7,4" autocomplete="off" spellcheck="false" />
-              <p class="section-lead section-lead-compact">手を選ぶと数字4個、応手は2個、葉は1個がそれぞれ一緒に動きます。入れ替えたら「再生」で比べます。</p>
+              <input type="hidden" id="ab-src" value="0,1,2,3,4,5,6,7,8,9,10,11" />
+              <p class="section-lead section-lead-compact">手を選ぶと数字4個、応手は2個、葉は1個がそれぞれ一緒に動きます。節点の名前は位置のままです。動いた手は「元:手R」のように出ます。入れ替えたら「再生」で比べます。</p>
             </div>
             <div class="controls-group-paint gl-params url-share-row">
               <button type="button" id="btn-copy-url" class="btn btn-ghost">この設定のURLをコピー</button>
@@ -102,7 +103,7 @@
       <section class="ds-section ds-section-workspace" aria-labelledby="ds-heading">
         <h2 id="ds-heading">データ構造のようす</h2>
         <p class="section-lead section-lead-compact">
-          コールスタック（α・β 付き） / 確定 v / 刈られた節点
+          コールスタック（α・β 付き） / 返した値（正確な値、または上限・下限） / 刈られた節点
         </p>
         <div id="ds-panels" class="ds-panels"></div>
       </section>
