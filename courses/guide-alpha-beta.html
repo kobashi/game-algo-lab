@@ -148,16 +148,24 @@
     <!-- 2 -->
     <section class="guide-section" id="s2" aria-labelledby="s2-h" style="scroll-margin-top: 7rem">
       <h2 id="s2-h">2. お菓子選びで考える枝刈り</h2>
-      <h3 id="snack-beta" style="scroll-margin-top: 7rem">βカット　いちばん高いお菓子を探すとき</h3>
       <p>
-        お姉さんが弟と妹に言いました。「一人ずつ、別々の棚から好きなお菓子を一つ選んでね。
-        二人が選んだうち、安い方を買って、みんなで分けよう」
+        弟と妹は、お楽しみ会に持っていくお菓子を、二つの棚から2個ずつ、合計4個買うことにしました。
+        お姉さんが「そのうち1個は私がおごるよ。残りの3個は二人のおこづかいで買ってね」と言いました。
       </p>
       <p>
-        弟も妹も、できるだけ高いお菓子を買ってもらいたいので、自分の棚でいちばん高いものを探します。
-        弟は棚を全部調べて「いちばん高いのは50円だったよ」。妹は「もう70円のを見つけたよ。まだ見ていないのもあるけど……」。
+        買う4個はもう決まっています。たとえば姉に30円のものをおごってもらうより、50円のものをおごってもらう方が、
+        弟と妹のおこづかいは20円多く残ります。だから<strong>弟と妹は高い方を姉に頼みます（MAX）</strong>。
+        一方、<strong>姉は出費を抑えるために安い方を選びます（MIN）</strong>。ここでは、姉が払う金額をゲームの得点と考えます。
       </p>
-      <p><strong>妹が残りを調べる前に、お姉さんが払う金額は分かりますか？</strong></p>
+      <p>おごる1個の決め方を2通り試します。どちらも、最後の値札を見る前に姉の支払額を当ててみましょう。</p>
+
+      <h3 id="snack-beta" style="scroll-margin-top: 7rem">βカット　最後に姉が選ぶ場合</h3>
+      <p>
+        姉は「それぞれの棚から、おごってほしいものを一つずつ選んでね。その二つのうち、安い方を私が払うよ」と言います。
+        弟と妹は分担して、それぞれの棚でいちばん高いものを探します。
+      </p>
+      <p>弟は「僕の棚は50円と30円。50円の方を頼もう」。妹は「こっちはもう70円のがあったよ。もう一つはまだ見てないけど……」</p>
+      <p><strong>妹がもう一つの値札を見る前に、姉の支払額は分かりますか？</strong></p>
       <figure class="guide-figure">
         <svg viewBox="0 0 400 216" style="min-width: 0; max-width: 520px" role="img" aria-labelledby="shelf-title shelf-desc">
           <title id="shelf-title">弟と妹が別々の棚でいちばん高いお菓子を探す</title>
@@ -199,57 +207,54 @@
         この例では、姉が払う金額の上限（β）がX円です。妹が探している最高額がこの上限以上だと分かったので、残りを調べずに済みます。これが<strong>βカット</strong>です。
       </p>
 
-      <h3 id="snack-alpha" style="scroll-margin-top: 7rem">αカット　お菓子代はいくら必要？</h3>
+      <h3 id="snack-alpha" style="scroll-margin-top: 7rem">αカット　最後に弟と妹が選ぶ場合</h3>
       <p>
-        別の日、姉は弟と妹に「チョコとクッキー、二人で好きな方を一つ選んでね。私が買ってあげるよ」と言いました。
-        二人が相談している間に、姉は近くの店のチラシを見比べます。同じお菓子なら、できるだけ安い店で買いたいからです。
+        今度は別の4個で、選ぶ順番を入れ替えます。姉は「私がチョコの棚とクッキーの棚から一つずつ候補を出すね。
+        その二つのうち、どちらをおごってほしいかは二人で決めていいよ」と言います。
       </p>
       <p>
-        チョコはA店で50円、B店で90円です。クッキーはA店で40円。B店のクッキーの値段は、まだ見ていません。
+        姉は出費を抑えるため、各棚で安い方を候補にします。弟と妹は、おこづかいが多く残るように、候補のうち高い方を姉に頼みます。
       </p>
-      <p><strong>どちらを選ばれても買えるように、姉は最低いくら用意すればよいでしょうか。予算を決めるのに、B店のクッキーの値段も必要でしょうか？</strong></p>
+      <p>チョコは50円と90円なので、姉は50円の方を候補にしました。クッキーは一つが40円です。</p>
+      <p><strong>もう一つのクッキーの値段によって、弟と妹が姉に頼むお菓子は変わるでしょうか？</strong></p>
       <figure class="guide-figure">
-        <svg viewBox="0 0 400 216" style="min-width: 0; max-width: 520px" role="img" aria-labelledby="budget-title budget-desc">
-          <title id="budget-title">チョコとクッキーのどちらでも買える予算を求める</title>
-          <desc id="budget-desc">チョコはA店で50円、B店で90円。クッキーはA店で40円、B店は未確認。姉は商品ごとに安い店を選び、二つの最安値の高い方を予算にする。</desc>
+        <svg viewBox="0 0 400 216" style="min-width: 0; max-width: 520px" role="img" aria-labelledby="cookie-title cookie-desc">
+          <title id="cookie-title">姉が各棚から安い方を選び、弟と妹がそのうち高い方を頼む</title>
+          <desc id="cookie-desc">チョコは50円と90円なので姉の候補は50円。クッキーは40円と未確認の1個なので姉の候補は40円以下。弟と妹は高い方を姉に頼む。</desc>
           <g text-anchor="middle" font-size="15" fill="#e8eef6">
             <rect x="78" y="4" width="244" height="36" rx="8" fill="#1a2536" stroke="#5b9fd4" stroke-width="2" />
-            <text x="200" y="28" font-weight="bold">予算は高い方に合わせる（MAX）</text>
+            <text x="200" y="28" font-weight="bold">弟と妹　高い方を頼む（MAX）</text>
             <path d="M200 40 V56 H100 V72 M200 56 H300 V72" fill="none" stroke="#8492a6" stroke-width="2" />
             <g fill="#241a2d" stroke="#c08fe0" stroke-width="1.5">
               <rect x="6" y="72" width="188" height="136" rx="10" />
               <rect x="206" y="72" width="188" height="136" rx="10" />
             </g>
-            <text x="100" y="96">チョコ（MIN）</text>
-            <text x="300" y="96">クッキー（MIN）</text>
+            <text x="100" y="96">姉が選ぶチョコ（MIN）</text>
+            <text x="300" y="96">姉が選ぶクッキー（MIN）</text>
             <g fill="#101823" stroke="#8492a6">
-              <rect x="21" y="104" width="74" height="49" rx="5" />
-              <rect x="105" y="104" width="74" height="49" rx="5" />
-              <rect x="221" y="104" width="74" height="49" rx="5" />
-              <rect x="305" y="104" width="74" height="49" rx="5" stroke-dasharray="4 3" />
+              <rect x="21" y="110" width="74" height="39" rx="5" />
+              <rect x="105" y="110" width="74" height="39" rx="5" />
+              <rect x="221" y="110" width="74" height="39" rx="5" />
+              <rect x="305" y="110" width="74" height="39" rx="5" stroke-dasharray="4 3" />
             </g>
-            <g font-size="13" fill="#b6c4d6">
-              <text x="58" y="122">A店</text><text x="142" y="122">B店</text>
-              <text x="258" y="122">A店</text><text x="342" y="122">B店</text>
-            </g>
-            <text x="58" y="145">50円</text><text x="142" y="145">90円</text>
-            <text x="258" y="145">40円</text><text x="342" y="145">？円</text>
+            <text x="58" y="135">50円</text><text x="142" y="135">90円</text>
+            <text x="258" y="135">40円</text><text x="342" y="135">？円</text>
             <path d="M21 155 H179 M221 155 H379" stroke="#8492a6" stroke-width="3" />
             <text x="100" y="188" fill="#92e4b2" font-weight="bold">最安値は50円</text>
             <text x="300" y="188" fill="#f2cc8f" font-weight="bold">最安値は40円以下</text>
           </g>
         </svg>
-        <figcaption>B店のクッキーが30円なら、姉はどちらの店で買うでしょう。80円ならどうでしょう。用意しておく金額も変わるでしょうか。</figcaption>
+        <figcaption>「？」が30円と80円の場合を考えましょう。まず姉が候補にするクッキーを選び、次に弟と妹がどちらを姉に頼むか考えます。</figcaption>
       </figure>
       <details class="lesson-details">
         <summary>答えと理由を確かめる</summary>
-        <p>姉が用意するのは<strong>50円</strong>です。チョコを選ばれたら、いちばん安い店でも50円かかります。クッキーなら、すでに40円で買える店が見つかっています。</p>
-        <p>B店のクッキーが30円ならB店で買い、80円ならA店で40円のものを買います。B店の値段を知ると、どこで買うかは変わるかもしれません。でも、用意する50円は変わりません。</p>
+        <p><strong>弟と妹はどちらの場合も50円のチョコを頼みます。</strong> もう一つが30円なら姉は30円のクッキーを、80円なら40円のクッキーを候補にします。どちらも50円より安いからです。</p>
+        <p>たとえば80円のクッキーがあっても、姉は40円の方を候補に出します。弟と妹が選べるのは、姉が候補に出した二つだけです。</p>
       </details>
       <p>
-        チョコの最安値が<strong>X円</strong>なら、必要な予算は少なくともX円です。これが下限（α）です。
-        クッキーを<strong>X円以下</strong>で売っている店が一つでも見つかれば、残りの店を調べても予算は変わりません。
-        このように、最小値を探す途中で、その値がすでに確保した下限以下だと分かったら、残りの探索を省けます。これが<strong>αカット</strong>です。
+        チョコの候補が<strong>X円</strong>なら、弟と妹はそれを頼めば少なくともX円分をおごってもらえます。これが下限（α）です。
+        姉が<strong>X円以下</strong>のクッキーを見つけたら、残りを調べても姉の支払額は変わりません。
+        このように、MINが調べている途中で、値がα以下だと分かって残りを省くのが<strong>αカット</strong>です。
       </p>
     </section>
 
@@ -350,8 +355,8 @@
     <section class="guide-section" id="s5" aria-labelledby="s5-h">
       <h2 id="s5-h">5. 手Mを読む：αカット</h2>
       <p>
-        <a href="#snack-alpha">お菓子の予算の例</a>を思い出しましょう。チョコに50円必要で、クッキーは40円で買えると分かりました。
-        手Lがチョコ、手Mがクッキーです。図4の応手M1がA店の40円、まだ調べていない応手M2がB店の値段に当たります。
+        <a href="#snack-alpha">弟と妹が最後に選ぶ例</a>では、50円のチョコを頼めると分かった後、姉が40円のクッキーを見つけました。
+        手Lがチョコ、手Mがクッキーです。図4の応手M1が40円のクッキー、応手M2がまだ値札を見ていないクッキーに当たります。
       </p>
       <p>
         手Lが終わり、根（自分の番）は「少なくとも5は確保できる」と分かりました。これが根のα=5です。
