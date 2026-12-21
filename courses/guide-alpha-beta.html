@@ -23,7 +23,7 @@
         <strong>目次</strong>
         <ol>
           <li><a href="#s1">Min-Maxのおさらい：全部の葉を読む</a></li>
-          <li><a href="#s2">読まなくてもいい枝がある</a></li>
+          <li><a href="#s2">お菓子選びで考える枝刈り</a>（<a href="#snack-beta">βカット</a>・<a href="#snack-alpha">αカット</a>）</li>
           <li><a href="#s3">αとβ ―― 自分の下限、相手の上限</a></li>
           <li><a href="#s4">手Lを読む：βカット</a></li>
           <li><a href="#s5">手Mを読む：αカット</a></li>
@@ -146,17 +146,115 @@
     </section>
 
     <!-- 2 -->
-    <section class="guide-section" id="s2" aria-labelledby="s2-h">
-      <h2 id="s2-h">2. 読まなくてもいい枝がある</h2>
+    <section class="guide-section" id="s2" aria-labelledby="s2-h" style="scroll-margin-top: 7rem">
+      <h2 id="s2-h">2. お菓子選びで考える枝刈り</h2>
       <p>
-        お姉さんが「二人が選んだお菓子のうち、安い方に決める」と言いました。あなたはもう200円のお菓子を見つけています。
-        お姉さんが選んでいる棚をのぞいたら、いちばん安い商品でも350円でした。もう棚の残りを全部見る必要はありません。
-        350円はどうせ200円より高いので、今日のおやつは200円の方に決まっているからです。
+        弟と妹は、お楽しみ会に持っていくお菓子を、二つの棚から2個ずつ、合計4個買うことにしました。
+        お姉さんが「そのうち1個は私がおごるよ。残りの3個は二人のおこづかいで買ってね」と言いました。
       </p>
       <p>
-        ゲームの探索でも、同じことが起こります。すでに分かっている答えより悪くなることが途中で分かった枝は、
-        最後まで読まなくても、<span class="term" data-term="pruning">枝刈り</span>してよいのです。
-        α-β法は、Min-Maxと必ず同じ答えを返しながら、この枝刈りをする方法です。
+        買う4個はもう決まっています。たとえば姉に30円のものをおごってもらうより、50円のものをおごってもらう方が、
+        弟と妹のおこづかいは20円多く残ります。だから<strong>弟と妹は高い方を姉に頼みます（MAX）</strong>。
+        一方、<strong>姉は出費を抑えるために安い方を選びます（MIN）</strong>。ここでは、姉が払う金額をゲームの得点と考えます。
+      </p>
+      <p>おごる1個の決め方を2通り試します。どちらも、最後の値札を見る前に姉の支払額を当ててみましょう。</p>
+
+      <h3 id="snack-beta" style="scroll-margin-top: 7rem">βカット　最後に姉が選ぶ場合</h3>
+      <p>
+        姉は「それぞれの棚から、おごってほしいものを一つずつ選んでね。その二つのうち、安い方を私が払うよ」と言います。
+        弟と妹は分担して、それぞれの棚でいちばん高いものを探します。
+      </p>
+      <p>弟は「僕の棚は50円と30円。50円の方を頼もう」。妹は「こっちはもう70円のがあったよ。もう一つはまだ見てないけど……」</p>
+      <p><strong>妹がもう一つの値札を見る前に、姉の支払額は分かりますか？</strong></p>
+      <figure class="guide-figure">
+        <svg viewBox="0 0 400 216" style="min-width: 0; max-width: 520px" role="img" aria-labelledby="shelf-title shelf-desc">
+          <title id="shelf-title">弟と妹が別々の棚でいちばん高いお菓子を探す</title>
+          <desc id="shelf-desc">弟の棚は50円と30円で最高額は50円。妹の棚では70円のお菓子が見つかり、もう一つはまだ値段が分からない。姉は二人の候補の安い方を買う。</desc>
+          <g text-anchor="middle" font-size="15" fill="#e8eef6">
+            <rect x="100" y="4" width="200" height="36" rx="8" fill="#241a2d" stroke="#c08fe0" stroke-width="2" />
+            <text x="200" y="28" font-weight="bold">姉　安い方を買う（MIN）</text>
+            <path d="M200 40 V56 H100 V72 M200 56 H300 V72" fill="none" stroke="#8492a6" stroke-width="2" />
+            <g fill="#1a2536" stroke="#5b9fd4" stroke-width="1.5">
+              <rect x="6" y="72" width="188" height="136" rx="10" />
+              <rect x="206" y="72" width="188" height="136" rx="10" />
+            </g>
+            <text x="100" y="96">弟の棚（MAX）</text>
+            <text x="300" y="96">妹の棚（MAX）</text>
+            <g fill="#101823" stroke="#8492a6">
+              <rect x="21" y="110" width="74" height="39" rx="5" />
+              <rect x="105" y="110" width="74" height="39" rx="5" />
+              <rect x="221" y="110" width="74" height="39" rx="5" />
+              <rect x="305" y="110" width="74" height="39" rx="5" stroke-dasharray="4 3" />
+            </g>
+            <text x="58" y="135">50円</text><text x="142" y="135">30円</text>
+            <text x="258" y="135">70円</text><text x="342" y="135">？円</text>
+            <path d="M21 155 H179 M221 155 H379" stroke="#8492a6" stroke-width="3" />
+            <text x="100" y="188" fill="#92e4b2" font-weight="bold">最高額は50円</text>
+            <text x="300" y="188" fill="#f2cc8f" font-weight="bold">最高額は70円以上</text>
+          </g>
+        </svg>
+        <figcaption>「？」のお菓子が20円なら、妹はどれを選ぶでしょう。90円ならどうでしょう。二つの場合で、姉が払う金額を比べてみましょう。</figcaption>
+      </figure>
+      <details class="lesson-details">
+        <summary>答えと理由を確かめる</summary>
+        <p>残りが20円なら妹は70円を選び、90円なら妹は90円を選びます。どちらの場合も、姉は弟が選んだ<strong>50円</strong>のお菓子を買います。</p>
+        <p>妹の棚の最高額はまだ分かりません。でも、すでに70円のお菓子があるので、妹が選ぶのは少なくとも70円のお菓子です。姉が払う金額は、ここで決まります。</p>
+      </details>
+      <p>
+        弟の棚の最高額を <strong>X円</strong>とすると、妹が<strong>X円以上</strong>のお菓子を一つ見つけた時点で、姉の支払額はX円に決まります。
+        二人の候補が同じ値段なら、どちらを買っても支払額はX円です。
+        このように、答えが変わらないと分かったところで残りの探索を省くことを<span class="term" data-term="pruning">枝刈り</span>といいます。
+        この例では、姉が払う金額の上限（β）がX円です。妹が探している最高額がこの上限以上だと分かったので、残りを調べずに済みます。これが<strong>βカット</strong>です。
+      </p>
+
+      <h3 id="snack-alpha" style="scroll-margin-top: 7rem">αカット　最後に弟と妹が選ぶ場合</h3>
+      <p>
+        今度は別の4個で、選ぶ順番を入れ替えます。姉は「私がチョコの棚とクッキーの棚から一つずつ候補を出すね。
+        その二つのうち、どちらをおごってほしいかは二人で決めていいよ」と言います。
+      </p>
+      <p>
+        姉は出費を抑えるため、各棚で安い方を候補にします。弟と妹は、おこづかいが多く残るように、候補のうち高い方を姉に頼みます。
+      </p>
+      <p>チョコは50円と90円なので、姉は50円の方を候補にしました。クッキーは一つが40円です。</p>
+      <p><strong>もう一つのクッキーの値段によって、弟と妹が姉に頼むお菓子は変わるでしょうか？</strong></p>
+      <figure class="guide-figure">
+        <svg viewBox="0 0 400 216" style="min-width: 0; max-width: 520px" role="img" aria-labelledby="cookie-title cookie-desc">
+          <title id="cookie-title">姉が各棚から安い方を選び、弟と妹がそのうち高い方を頼む</title>
+          <desc id="cookie-desc">チョコは50円と90円なので姉の候補は50円。クッキーは40円と未確認の1個なので姉の候補は40円以下。弟と妹は高い方を姉に頼む。</desc>
+          <g text-anchor="middle" font-size="15" fill="#e8eef6">
+            <rect x="78" y="4" width="244" height="36" rx="8" fill="#1a2536" stroke="#5b9fd4" stroke-width="2" />
+            <text x="200" y="28" font-weight="bold">弟と妹　高い方を頼む（MAX）</text>
+            <path d="M200 40 V56 H100 V72 M200 56 H300 V72" fill="none" stroke="#8492a6" stroke-width="2" />
+            <g fill="#241a2d" stroke="#c08fe0" stroke-width="1.5">
+              <rect x="6" y="72" width="188" height="136" rx="10" />
+              <rect x="206" y="72" width="188" height="136" rx="10" />
+            </g>
+            <text x="100" y="96">姉が選ぶチョコ（MIN）</text>
+            <text x="300" y="96">姉が選ぶクッキー（MIN）</text>
+            <g fill="#101823" stroke="#8492a6">
+              <rect x="21" y="110" width="74" height="39" rx="5" />
+              <rect x="105" y="110" width="74" height="39" rx="5" />
+              <rect x="221" y="110" width="74" height="39" rx="5" />
+              <rect x="305" y="110" width="74" height="39" rx="5" stroke-dasharray="4 3" />
+            </g>
+            <text x="58" y="135">50円</text><text x="142" y="135">90円</text>
+            <text x="258" y="135">40円</text><text x="342" y="135">？円</text>
+            <path d="M21 155 H179 M221 155 H379" stroke="#8492a6" stroke-width="3" />
+            <text x="100" y="188" fill="#92e4b2" font-weight="bold">最安値は50円</text>
+            <text x="300" y="188" fill="#f2cc8f" font-weight="bold">最安値は40円以下</text>
+          </g>
+        </svg>
+        <figcaption>「？」が30円と80円の場合を考えましょう。まず姉が候補にするクッキーを選び、次に弟と妹がどちらを姉に頼むか考えます。</figcaption>
+      </figure>
+      <details class="lesson-details">
+        <summary>答えと理由を確かめる</summary>
+        <p><strong>弟と妹はどちらの場合も50円のチョコを頼みます。</strong> もう一つが30円なら姉は30円のクッキーを、80円なら40円のクッキーを候補にします。どちらも50円より安いからです。</p>
+        <p>たとえば80円のクッキーがあっても、姉は40円の方を候補に出します。弟と妹が選べるのは、姉が候補に出した二つだけです。</p>
+      </details>
+      <p>
+        チョコの候補が<strong>X円</strong>なら、弟と妹はそれを頼めば少なくともX円分をおごってもらえます。これが下限（α）です。
+        姉が<strong>X円以下</strong>のクッキーを見つけたら、残りを調べても姉の支払額は変わりません。
+        このように、MINが調べている途中で、値がα以下だと分かって残りを省くのが<strong>αカット</strong>です。
       </p>
     </section>
 
@@ -201,9 +299,11 @@
     <section class="guide-section" id="s4" aria-labelledby="s4-h">
       <h2 id="s4-h">4. 手Lを読む：βカット</h2>
       <p>
-        では、実際の木で追ってみましょう。根はまず手L（相手の番）を読み始めます。この時点でα=−∞、β=+∞で、まだ何も刈れません。
+        図3を、<a href="#snack-beta">最後に姉が選ぶ例</a>と比べてみましょう。10円を1点とすると、50円は5点、70円は7点です。手Lが姉、応手L1が弟の棚、応手L2が妹の棚に当たります。
+        根はまず手L（相手の番）を読み始めます。この時点でα=−∞、β=+∞で、まだ何も刈れません。
         応手L1（自分の番）を読むと、葉L1a=5、L1b=3で、大きい方の5が応手L1の値になります。
-        手Lは相手の番（小さい方を選ぶ）なので、「手Lは悪くても5以下にはできる」と分かります。これが、次に読む応手L2にとってのβ=5になります。
+        手Lは小さい方を選ぶので、応手L1を選べば5点に抑えられます。姉が払う金額は高くても50円、というのと同じです。
+        この上限が、次に読む応手L2にとってのβ=5です。
       </p>
       <figure class="guide-figure">
         <svg viewBox="0 0 640 330" role="img" aria-label="手Lの部分木。応手L1は葉5と3を読みv=5。応手L2は最初の葉L2aが7でβ(5)以上になり、葉L2bを読まずに打ち切る（βカット）">
@@ -215,7 +315,7 @@
             <line x1="160" y1="180" x2="210" y2="232" />
             <line x1="480" y1="180" x2="430" y2="232" />
           </g>
-          <line x1="480" y1="180" x2="530" y2="232" stroke="#5a6a80" stroke-width="2" stroke-dasharray="5 4" />
+          <line x1="480" y1="180" x2="530" y2="232" stroke="#ff996b" stroke-width="2" stroke-dasharray="5 4" />
           <rect x="265" y="20" width="110" height="42" rx="12" fill="#101823" stroke="#6bcb8f" stroke-width="2" />
           <text x="320" y="37" font-size="14" fill="#9aabbf" text-anchor="middle">手L（MIN）</text>
           <text x="320" y="55" font-size="15" font-weight="bold" fill="#e8eef6" text-anchor="middle">v=5</text>
@@ -236,12 +336,12 @@
           <text x="210" y="254" font-size="16" font-weight="bold" fill="#e8eef6" text-anchor="middle">3</text>
           <rect x="410" y="232" width="40" height="34" rx="6" fill="#141b24" stroke="#3d4f66" stroke-width="2" />
           <text x="430" y="254" font-size="16" font-weight="bold" fill="#e8eef6" text-anchor="middle">7</text>
-          <rect x="510" y="232" width="40" height="34" rx="6" fill="none" stroke="#5a6a80" stroke-width="2" stroke-dasharray="4 3" opacity="0.7" />
+          <rect x="510" y="232" width="40" height="34" rx="6" fill="none" stroke="#ff996b" stroke-width="2" stroke-dasharray="4 3" />
           <text x="530" y="254" font-size="14" font-weight="bold" fill="#9aabbf" text-anchor="middle">(9)</text>
-          <text x="480" y="296" font-size="14" fill="#e07a5f" text-anchor="middle">L2a=7 は β(5) 以上 → βカット</text>
+          <text x="480" y="296" font-size="14" fill="#ff996b" text-anchor="middle">L2a=7 は β(5) 以上 → βカット</text>
           <text x="480" y="316" font-size="14" fill="#9aabbf" text-anchor="middle">L2bは読まずに打ち切る</text>
         </svg>
-        <figcaption>図3　手Lの部分木。応手L2の最初の葉L2a=7が、手Lのβ=5以上になった時点で、葉L2b（点線・かっこ内は参考の値）を読まずに打ち切ります。これが<span class="term" data-term="beta-cut">βカット</span>です。</figcaption>
+        <figcaption>図3　手Lの部分木。応手L2の最初の葉L2a=7が、手Lのβ=5以上になった時点で、葉L2b（オレンジの点線・かっこ内は参考の値）を読まずに打ち切ります。これが<span class="term" data-term="beta-cut">βカット</span>です。</figcaption>
       </figure>
       <p>
         応手L2はMAXの番（大きい方を選ぶ）なので、この先の葉（L2b）を読んでも、値はさらに大きくなるか同じにしかなりません。
@@ -255,10 +355,16 @@
     <section class="guide-section" id="s5" aria-labelledby="s5-h">
       <h2 id="s5-h">5. 手Mを読む：αカット</h2>
       <p>
+        <a href="#snack-alpha">弟と妹が最後に選ぶ例</a>では、50円のチョコを頼めると分かったあと、クッキーは40円以下だと分かりました。
+        10円を1点とすると、手Lの5点がチョコの50円、手Mの4以下がクッキーの40円以下です。
+        弟と妹は、もう1個を見なくても50円のチョコを選びます。図4でも、手Mが4以下だと分かったところで応手M2を調べません。
+        お菓子の40円は棚の候補そのものです。図4の応手M1は、葉の4と2のうち大きい方です。
+      </p>
+      <p>
         手Lが終わり、根（自分の番）は「少なくとも5は確保できる」と分かりました。これが根のα=5です。
         次に手Mを読み始めるとき、このα=5を引き継ぎます。
         応手M1を読むと、葉M1a=4、M1b=2で、大きい方の4が応手M1の値になります。
-        手Mは相手の番なので、「手Mは悪くても4以下にはできる」と分かります。4はすでにα（5）以下です。
+        手Mでは相手が小さい方を選ぶので、手Mの値は4以下です。手Lの5点に届かないため、応手M2を調べずに手Rへ進めます。
       </p>
       <figure class="guide-figure">
         <svg viewBox="0 0 640 330" role="img" aria-label="手Mの部分木。応手M1は葉4と2を読みv=4。4は根から引き継いだα(5)以下なので、応手M2は葉2枚とも読まずに打ち切る（αカット）">
@@ -268,7 +374,7 @@
             <line x1="160" y1="180" x2="110" y2="232" />
             <line x1="160" y1="180" x2="210" y2="232" />
           </g>
-          <g stroke="#5a6a80" stroke-width="2" stroke-dasharray="5 4">
+          <g stroke="#56e0d4" stroke-width="2" stroke-dasharray="5 4">
             <line x1="320" y1="62" x2="480" y2="140" />
             <line x1="480" y1="180" x2="430" y2="232" />
             <line x1="480" y1="180" x2="530" y2="232" />
@@ -279,9 +385,9 @@
           <rect x="115" y="140" width="90" height="40" rx="10" fill="#101823" stroke="#5b9fd4" stroke-width="2" />
           <text x="160" y="157" font-size="14" fill="#9aabbf" text-anchor="middle">応手M1</text>
           <text x="160" y="174" font-size="15" font-weight="bold" fill="#e8eef6" text-anchor="middle">v=4</text>
-          <rect x="435" y="140" width="90" height="40" rx="10" fill="none" stroke="#5a6a80" stroke-width="2" stroke-dasharray="4 3" opacity="0.8" />
+          <rect x="435" y="140" width="90" height="40" rx="10" fill="none" stroke="#56e0d4" stroke-width="2" stroke-dasharray="4 3" />
           <text x="480" y="157" font-size="14" fill="#9aabbf" text-anchor="middle">応手M2</text>
-          <text x="480" y="174" font-size="14" fill="#9aabbf" text-anchor="middle">刈／v=?</text>
+          <text x="480" y="174" font-size="14" fill="#56e0d4" text-anchor="middle">αで省略</text>
           <g font-size="14" fill="#9aabbf" text-anchor="middle">
             <text x="110" y="225">M1a</text><text x="210" y="225">M1b</text><text x="430" y="225">M2a</text><text x="530" y="225">M2b</text>
           </g>
@@ -289,14 +395,14 @@
           <text x="110" y="254" font-size="16" font-weight="bold" fill="#e8eef6" text-anchor="middle">4</text>
           <rect x="190" y="232" width="40" height="34" rx="6" fill="#141b24" stroke="#3d4f66" stroke-width="2" />
           <text x="210" y="254" font-size="16" font-weight="bold" fill="#e8eef6" text-anchor="middle">2</text>
-          <rect x="410" y="232" width="40" height="34" rx="6" fill="none" stroke="#5a6a80" stroke-width="2" stroke-dasharray="4 3" opacity="0.7" />
+          <rect x="410" y="232" width="40" height="34" rx="6" fill="none" stroke="#56e0d4" stroke-width="2" stroke-dasharray="4 3" />
           <text x="430" y="254" font-size="14" font-weight="bold" fill="#9aabbf" text-anchor="middle">(1)</text>
-          <rect x="510" y="232" width="40" height="34" rx="6" fill="none" stroke="#5a6a80" stroke-width="2" stroke-dasharray="4 3" opacity="0.7" />
+          <rect x="510" y="232" width="40" height="34" rx="6" fill="none" stroke="#56e0d4" stroke-width="2" stroke-dasharray="4 3" />
           <text x="530" y="254" font-size="14" font-weight="bold" fill="#9aabbf" text-anchor="middle">(3)</text>
-          <text x="320" y="296" font-size="14" fill="#e07a5f" text-anchor="middle">M1=4 は α(5) 以下 → αカット</text>
+          <text x="320" y="296" font-size="14" fill="#56e0d4" text-anchor="middle">M1=4 は α(5) 以下 → αカット</text>
           <text x="320" y="316" font-size="14" fill="#9aabbf" text-anchor="middle">応手M2は葉2枚ごと読まずに打ち切る</text>
         </svg>
-        <figcaption>図4　手Mの部分木。応手M1=4が、根から引き継いだα=5以下になった時点で、応手M2（葉2枚とも。点線・かっこ内は参考の値）を丸ごと読まずに打ち切ります。これが<span class="term" data-term="alpha-cut">αカット</span>です。</figcaption>
+        <figcaption>図4　手Mの部分木。応手M1=4が、根から引き継いだα=5以下になった時点で、応手M2（葉2枚とも。青緑の点線・かっこ内は参考の値）を丸ごと読まずに打ち切ります。これが<span class="term" data-term="alpha-cut">αカット</span>です。</figcaption>
       </figure>
       <p>
         根はMAXの番で、より大きい方を選びます。手Lですでに5を確保しているので、4以下にしかならない手Mを選ぶことは絶対にありません。
@@ -314,7 +420,7 @@
         根は3つの手の値、5（手L）、4以下（手M）、7（手R）のうち、いちばん大きい7を選びます。<span class="term" data-term="best-move">最善手</span>は手Rです。
       </p>
       <figure class="guide-figure">
-        <svg viewBox="0 0 640 320" role="img" aria-label="α-β法の結果の木。刈られた葉L2b・応手M2（葉M2a、M2bごと）はグレー。根の値は7、最善手は手Rで、黄色い矢印がその道すじ">
+        <svg viewBox="0 0 640 320" role="img" aria-label="α-β法の結果の木。βカットで葉L2bを、αカットで応手M2と葉M2a、M2bを省略。根の値は7、最善手は手Rで、黄色い矢印がその道すじ">
           <g stroke="#5a6a80" stroke-width="2">
             <line x1="330" y1="56" x2="122" y2="80" />
             <line x1="330" y1="56" x2="330" y2="80" />
@@ -332,8 +438,8 @@
             <line x1="486" y1="185" x2="512" y2="215" />
             <line x1="590" y1="185" x2="616" y2="215" />
           </g>
-          <g stroke="#5a6a80" stroke-width="2" stroke-dasharray="5 4" opacity="0.7">
-            <line x1="174" y1="185" x2="200" y2="215" />
+          <g stroke="#56e0d4" stroke-width="2" stroke-dasharray="5 4">
+            <line stroke="#ff996b" x1="174" y1="185" x2="200" y2="215" />
             <line x1="330" y1="120" x2="382" y2="147" />
             <line x1="382" y1="185" x2="356" y2="215" />
             <line x1="382" y1="185" x2="408" y2="215" />
@@ -359,7 +465,7 @@
             <g><rect x="35" y="147" width="70" height="38" rx="8" fill="#101823" stroke="#5b9fd4" stroke-width="2" /><text x="70" y="163">L1</text><text x="70" y="179" font-size="15" font-weight="bold" fill="#e8eef6">v=5</text></g>
             <g><rect x="139" y="147" width="70" height="38" rx="8" fill="#101823" stroke="#5b9fd4" stroke-width="2" /><text x="174" y="163">L2</text><text x="174" y="179" font-size="15" font-weight="bold" fill="#e8eef6">7以上</text></g>
             <g><rect x="243" y="147" width="70" height="38" rx="8" fill="#101823" stroke="#5b9fd4" stroke-width="2" /><text x="278" y="163">M1</text><text x="278" y="179" font-size="15" font-weight="bold" fill="#e8eef6">v=4</text></g>
-            <g><rect x="347" y="147" width="70" height="38" rx="8" fill="none" stroke="#5a6a80" stroke-width="2" stroke-dasharray="4 3" opacity="0.8" /><text x="382" y="163">刈</text><text x="382" y="179" font-size="14" fill="#9aabbf">v=?</text></g>
+            <g><rect x="347" y="147" width="70" height="38" rx="8" fill="none" stroke="#56e0d4" stroke-width="2" stroke-dasharray="4 3" /><text x="382" y="163">M2</text><text x="382" y="179" font-size="14" fill="#9aabbf">v=?</text></g>
             <g><rect x="451" y="147" width="70" height="38" rx="8" fill="#101823" stroke="#5b9fd4" stroke-width="2" /><text x="486" y="163">R1</text><text x="486" y="179" font-size="15" font-weight="bold" fill="#e8eef6">v=8</text></g>
             <g><rect x="555" y="147" width="70" height="38" rx="8" fill="#101823" stroke="#5b9fd4" stroke-width="2" /><text x="590" y="163">R2</text><text x="590" y="179" font-size="15" font-weight="bold" fill="#e8eef6">v=7</text></g>
           </g>
@@ -372,20 +478,21 @@
             <rect x="24" y="215" width="40" height="34" rx="6" fill="#141b24" stroke="#3d4f66" stroke-width="2" /><text x="44" y="237" fill="#e8eef6">5</text>
             <rect x="76" y="215" width="40" height="34" rx="6" fill="#141b24" stroke="#3d4f66" stroke-width="2" /><text x="96" y="237" fill="#e8eef6">3</text>
             <rect x="128" y="215" width="40" height="34" rx="6" fill="#141b24" stroke="#3d4f66" stroke-width="2" /><text x="148" y="237" fill="#e8eef6">7</text>
-            <rect x="180" y="215" width="40" height="34" rx="6" fill="none" stroke="#5a6a80" stroke-width="2" stroke-dasharray="4 3" opacity="0.7" /><text x="200" y="237" font-size="14" fill="#9aabbf">(9)</text>
+            <rect x="180" y="215" width="40" height="34" rx="6" fill="none" stroke="#ff996b" stroke-width="2" stroke-dasharray="4 3" /><text x="200" y="237" font-size="14" fill="#9aabbf">(9)</text>
             <rect x="232" y="215" width="40" height="34" rx="6" fill="#141b24" stroke="#3d4f66" stroke-width="2" /><text x="252" y="237" fill="#e8eef6">4</text>
             <rect x="284" y="215" width="40" height="34" rx="6" fill="#141b24" stroke="#3d4f66" stroke-width="2" /><text x="304" y="237" fill="#e8eef6">2</text>
-            <rect x="336" y="215" width="40" height="34" rx="6" fill="none" stroke="#5a6a80" stroke-width="2" stroke-dasharray="4 3" opacity="0.7" /><text x="356" y="237" font-size="14" fill="#9aabbf">(1)</text>
-            <rect x="388" y="215" width="40" height="34" rx="6" fill="none" stroke="#5a6a80" stroke-width="2" stroke-dasharray="4 3" opacity="0.7" /><text x="408" y="237" font-size="14" fill="#9aabbf">(3)</text>
+            <rect x="336" y="215" width="40" height="34" rx="6" fill="none" stroke="#56e0d4" stroke-width="2" stroke-dasharray="4 3" /><text x="356" y="237" font-size="14" fill="#9aabbf">(1)</text>
+            <rect x="388" y="215" width="40" height="34" rx="6" fill="none" stroke="#56e0d4" stroke-width="2" stroke-dasharray="4 3" /><text x="408" y="237" font-size="14" fill="#9aabbf">(3)</text>
             <rect x="440" y="215" width="40" height="34" rx="6" fill="#141b24" stroke="#3d4f66" stroke-width="2" /><text x="460" y="237" fill="#e8eef6">6</text>
             <rect x="492" y="215" width="40" height="34" rx="6" fill="#141b24" stroke="#3d4f66" stroke-width="2" /><text x="512" y="237" fill="#e8eef6">8</text>
             <rect x="544" y="215" width="40" height="34" rx="6" fill="#141b24" stroke="#3d4f66" stroke-width="2" /><text x="564" y="237" fill="#e8eef6">7</text>
             <rect x="596" y="215" width="40" height="34" rx="6" fill="#141b24" stroke="#3d4f66" stroke-width="2" /><text x="616" y="237" fill="#e8eef6">4</text>
           </g>
-          <text x="330" y="280" font-size="14" fill="#9aabbf" text-anchor="middle">グレー（点線）＝刈られた部分。かっこ内は参考の値</text>
+          <text x="200" y="272" font-size="14" fill="#ff996b" text-anchor="middle">βカット</text>
+          <text x="382" y="272" font-size="14" fill="#56e0d4" text-anchor="middle">αカット</text>
           <text x="330" y="300" font-size="14" fill="#f2cc8f" text-anchor="middle">評価した葉：9／12　カット：2回（βカット1・αカット1）</text>
         </svg>
-        <figcaption>図5　α-β法の最終結果。刈られた葉L2b・応手M2（配下の葉2枚ごと）はグレーです。読んだ葉は9／12に減りましたが、根の値7・最善手Rは、Min-Maxと全く同じです。</figcaption>
+        <figcaption>図5　α-β法の最終結果。オレンジの点線はβカットで省略した葉L2b、青緑の点線はαカットで省略した応手M2とその下の葉2枚です。読んだ葉は9／12に減りましたが、根の値7・最善手Rは、Min-Maxと全く同じです。</figcaption>
       </figure>
       <div class="guide-table-wrap">
         <table class="guide-table">

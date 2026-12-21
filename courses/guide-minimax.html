@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Min-Max 探索のくわしい解説（中学生向け）。ゲーム木、葉と評価値、MAX と MIN、最善手、深さ制限と評価関数を図で説明する。" />
+  <meta name="description" content="Min-Max 探索のくわしい解説（中学生向け）。石取りゲームの必勝手順を探す AND-OR 探索から、MAX と MIN、最善手、深さ制限と評価関数までを図で説明する。" />
   <title>Min-Max 探索のくわしい解説 — Game Algo Lab</title>
   <link rel="stylesheet" href="../css/style.css" />
 </head>
@@ -22,7 +22,7 @@
       <nav class="guide-toc" aria-label="目次">
         <strong>目次</strong>
         <ol>
-          <li><a href="#s1">交互に打つゲームと、ゲーム木</a></li>
+          <li><a href="#s1">交互に打つゲームと、ゲーム木</a> ／ <a href="#and-or">必勝手順を探す AND-OR 探索</a></li>
           <li><a href="#s2">葉と評価値</a></li>
           <li><a href="#s3">MAX と MIN</a></li>
           <li><a href="#s4">葉から根へ、値を吸い上げる</a></li>
@@ -71,6 +71,90 @@
         </svg>
         <figcaption>図 1　ゲーム木（模式図）。今の局面（根）から、打てる手の数だけ枝分かれし、さらにその先の応手へと枝分かれしていきます。</figcaption>
       </figure>
+
+      <h3 id="and-or" style="scroll-margin-top: 7rem">必勝手順を探す AND-OR 探索</h3>
+      <p>
+        机の上に石が <strong>4 個</strong>あります。二人で交互に、残っている石から 1 個か 2 個を取ります。
+        最後の石を取った人の勝ちです。あなたが先手なら、最初に何個取れば、相手がどう応じても勝てるでしょうか。
+      </p>
+      <p>このゲームでは、<strong>誰の番か</strong>によって次の二つのルールを使い分け、必ず勝てる手順を探せます。これが <strong>AND-OR 探索</strong>です。</p>
+      <ul>
+        <li><strong>自分の番は OR（どれか一つ）</strong>。必ず勝てる手が一つでもあれば、自分でその手を選べます。</li>
+        <li><strong>相手の番は AND（すべて）</strong>。どの手を選ぶかは相手が決めます。相手のどの手にも、こちらが勝てる続きが必要です。</li>
+      </ul>
+      <figure class="guide-figure">
+        <svg viewBox="0 0 400 324" style="min-width: 0; max-width: 520px" role="img" aria-labelledby="stones-title stones-desc">
+          <title id="stones-title">図 1 補足　石が 4 個のときの AND-OR 探索</title>
+          <desc id="stones-desc">先手が1個取ると残り3個。相手が1個取れば自分が2個、相手が2個取れば自分が1個を取り切って勝つ。先手が2個取ると、相手が残り2個を取り切って勝てる。</desc>
+          <g fill="none" stroke-linejoin="round">
+            <path d="M200 53 V74 H100 V102 M100 151 V178 H50 V216 M100 178 H150 V216" stroke="#6bcb8f" stroke-width="3.5" />
+            <path d="M200 74 H300 V102 M300 151 V178 H250 V216" stroke="#8492a6" stroke-width="2" />
+            <path d="M300 178 H350 V216" stroke="#f28876" stroke-width="2.5" stroke-dasharray="5 3" />
+          </g>
+          <g text-anchor="middle" fill="#e8eef6" font-size="15">
+            <rect x="115" y="3" width="170" height="50" rx="14" fill="#1a2536" stroke="#5b9fd4" stroke-width="2" />
+            <text x="200" y="22" fill="#a3d3ff" font-weight="bold">自分の番（OR）</text>
+            <g fill="#f2cc8f">
+              <circle cx="170" cy="38" r="6" /><circle cx="190" cy="38" r="6" />
+              <circle cx="210" cy="38" r="6" /><circle cx="230" cy="38" r="6" />
+            </g>
+            <text x="100" y="66" fill="#92e4b2">1 個取る</text>
+            <text x="300" y="66">2 個取る</text>
+            <g fill="#241a2d" stroke="#c08fe0" stroke-width="1.5">
+              <rect x="20" y="102" width="160" height="49" rx="6" />
+              <rect x="220" y="102" width="160" height="49" rx="6" />
+            </g>
+            <g fill="#dfb7f4" font-weight="bold">
+              <text x="100" y="121">相手の番（AND）</text>
+              <text x="300" y="121">相手の番（AND）</text>
+            </g>
+            <text x="100" y="141">残り 3 個</text>
+            <text x="300" y="141">残り 2 個</text>
+            <g stroke="#0a0e14" stroke-width="6" paint-order="stroke">
+              <text x="50" y="202">1 個取る</text>
+              <text x="150" y="202">2 個取る</text>
+              <text x="250" y="202">1 個取る</text>
+              <text x="350" y="202">2 個取る</text>
+            </g>
+            <g fill="#11261f" stroke="#6bcb8f" stroke-width="1.5">
+              <rect x="4" y="216" width="92" height="76" rx="7" />
+              <rect x="104" y="216" width="92" height="76" rx="7" />
+              <rect x="204" y="216" width="92" height="76" rx="7" fill="#141b24" stroke="#8492a6" />
+              <rect x="304" y="216" width="92" height="76" rx="7" fill="#311e20" stroke="#f28876" />
+            </g>
+            <text x="50" y="236">自分が</text><text x="50" y="256">2 個取る</text>
+            <text x="150" y="236">自分が</text><text x="150" y="256">1 個取る</text>
+            <text x="250" y="236">自分が</text><text x="250" y="256">1 個取る</text>
+            <text x="350" y="236">相手が</text><text x="350" y="256">取り切る</text>
+            <g font-weight="bold" fill="#92e4b2">
+              <text x="50" y="280">勝ち</text><text x="150" y="280">勝ち</text><text x="250" y="280">勝ち</text>
+              <text x="350" y="280" fill="#ffac9e">負け</text>
+              <text x="100" y="316">どちらでも勝てる</text>
+              <text x="300" y="316" fill="#ffac9e">負ける応手がある</text>
+            </g>
+          </g>
+        </svg>
+        <figcaption>図 1 補足　緑の枝が先手の必勝手順です。相手の番では両方の応手をたどります。下の段には、石が残っていれば自分が取り切る手を示しました。</figcaption>
+      </figure>
+      <p>
+        最初に 2 個取ると、相手が 1 個だけ取ってくれれば勝てますが、2 個とも取られると負けます。
+        そこで、<strong>最初に 1 個取って、相手に 3 個残します。</strong>
+        相手が 1 個取ったら自分は 2 個、相手が 2 個取ったら自分は 1 個。どちらでも最後の石を取れます。
+        このように、相手の応手ごとに次の手を決めておくと、必ず勝てます。
+      </p>
+      <div class="guide-note">
+        <strong>Min-Max とどうつながる？</strong>
+        自分の勝ちを 1、負けを 0 として、図を下から読みます。
+        相手の番では小さい方を取ります。左は <code>min(1, 1) = 1</code>、右は <code>min(1, 0) = 0</code>。両方が 1 のときだけ 1 になるので、MIN は AND と同じ働きです。
+        自分の番では大きい方を取ります。<code>max(1, 0) = 1</code>。一つでも 1 があれば 1 になるので、MAX は OR と同じ働きです。
+        Min-Max 探索では、この考え方を使って、どのくらい有利かを表す点数も比べられます。
+      </div>
+      <details class="lesson-details">
+        <summary>確かめよう　最初から石が 3 個なら、先手は必ず勝てる？</summary>
+        <p>先手が 1 個取れば相手は 2 個、先手が 2 個取れば相手は 1 個を取り切れます。
+          どちらを選んでも相手に勝つ手があるので、先手に必勝手順はありません。</p>
+      </details>
+      <p><a href="../algorithms/and-or.html">AND-OR 探索のデモ</a>では、ダンジョンの「鍵を入手」と「ボス撃破」を例に、どこで OR と AND を使うかを 1 ステップずつ確認できます。</p>
     </section>
 
     <!-- 2 -->
@@ -273,7 +357,8 @@
         <p>R2 は大きい方の葉を選び、手 R は R1 の 5 と R2 のうち小さい方を選びます。R2a を 2 から 1 に下げると、手 R も 2 から 1 に下がります。
           手 L はずっと 2 なので、根の値はどちらも 2 です。A では L と R の両方を選べますが、B で 2 点を確保できるのは L だけです。</p>
       </details>
-      <p>葉の値が親に返る順序は、<a href="cs-minimax.html#recursion">C# 解説の「再帰呼び出し」</a>で1回ずつ追えます。</p>
+      <p><a href="guide-recursion.html">再帰呼び出しと戻り方</a>をコイン集めで体験できます。
+        葉の値が親に返る順序は、<a href="cs-minimax.html#recursion">Min-Max の C# 解説 第2.4節</a>で1回ずつ追えます。</p>
       <p><a href="../algorithms/minimax.html?course=intro#submit-d">自分の番号で提出課題12を始める</a>ときは、学籍番号の末尾を入力し、「この番号の初期盤面をセット」→「再生」を押します。
         「葉の評価値」の左から11番目（R2a）だけを 1 下げ、入力欄の外を押して再生します。練習と同じ順に B、次に A を見つけ、それぞれ提出票の「今の設定を入れる」で記録します。</p>
     </section>
@@ -332,6 +417,7 @@
       <h2 id="s7-h">7. まとめ</h2>
       <ul>
         <li>二人が交互に打つゲームでは、局面が枝分かれしてゲーム木ができる</li>
+        <li>必勝手順を探すとき、自分の番では勝てる手を一つ選び（OR）、相手の番ではすべての応手に勝てるかを調べる（AND）</li>
         <li>葉には評価値が付く。大きいほど自分に有利</li>
         <li>自分の番は MAX（子の最大を選ぶ）、相手の番は MIN（子の最小を選ぶ）</li>
         <li>葉の値から 1 段ずつ MAX・MIN の規則で計算し、根の値を決める（吸い上げ）</li>
