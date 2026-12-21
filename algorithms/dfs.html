@@ -28,7 +28,7 @@
         <ul>
           <li>1本の道をできるだけ深く進み、ダメなら戻る（バックトラック）</li>
           <li>再帰呼び出し = コールスタックにフレームが積まれる</li>
-          <li><code>return</code> = スタックから外れる（戻って別の方向を試す）</li>
+          <li><code>return false</code> で戻ると、呼び出し元は次の方向を試す。ゴールなら <code>return true</code> で成功を伝える</li>
           <li>方向優先: <strong>右 → 下 → 左 → 上</strong>（袋小路に入りやすい）</li>
           <li>最短経路は保証しない（BFS との対比）</li>
           <li>記号: <code>S</code> <code>G</code> <code>#</code> <code>.</code></li>
@@ -91,7 +91,7 @@
       <section class="ds-section ds-section-workspace" aria-labelledby="ds-heading">
         <h2 id="ds-heading">データ構造のようす</h2>
         <p class="section-lead section-lead-compact">
-          コールスタック（再帰） / 訪問済み / 親ポインタ
+          コールスタック（<a href="../courses/cs-minimax.html#recursion">再帰呼び出しと戻り方</a>） / 訪問済み / 親ポインタ
         </p>
         <div id="ds-panels" class="ds-panels"></div>
 
