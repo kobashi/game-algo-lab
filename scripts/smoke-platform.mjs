@@ -41,6 +41,7 @@ import { LCG_PRESETS } from "../js/maps/rng-seed-config.js";
 import { MINIMAX_ASSIGNMENT_LEAVES } from "../js/maps/minimax-assignment.js";
 import { GUIDES } from "../js/courses/intro-guides.js";
 import { CS_GUIDES } from "../js/courses/intro-csharp.js";
+import { renderCallStack } from "../js/ds-viz.js";
 import { buildSubmissionText, checkSubmissionUrl, parseDigit } from "../js/platform/submission.js";
 import { exerciseSectionHtml } from "../js/platform/exercises.js";
 import { compileFns } from "../js/audio/student-task.js";
@@ -813,8 +814,6 @@ function mockControl(kind, value, extra = {}) {
       .filter((href) => {
         const file = href.split("/").pop().split("?")[0];
         if (id === "circle-collision" && file === "collision.html") return false;
-        // 第12回のコールスタックから、同じ回の C# 解説に直接進める。
-        if (id === "minimax" && href === `../${CS_GUIDES.minimax.href}#recursion`) return false;
         return !order.some((topicId) => fileOf(topicId) === file) && file !== "intro.html" && file !== "index.html";
       });
     assert.deepEqual(outside, [], `${id} has no link to a topic outside the intro course`);
@@ -1249,9 +1248,14 @@ function mockControl(kind, value, extra = {}) {
     if (id === "minimax") {
       assert.match(html, /<h3 id="recursion"/);
       assert.ok(html.includes('href="#recursion"'), "C# 解説の目次から再帰呼び出しへ");
-      for (const topic of ["minimax", "dfs"]) {
+      const link = `href="../${g.href}#recursion"`;
+      for (const frames of [[], [{ title: "根" }, { title: "子" }]]) {
+        assert.ok(renderCallStack({ frames }).includes(link), "コールスタックから再帰呼び出しへ");
+        assert.doesNotMatch(renderCallStack({ frames, kind: "path" }), /再帰|#recursion/);
+      }
+      for (const topic of ["nim", "othello-4x4", "chopsticks", "quadtree", "bvh-overview"]) {
         const demo = fs.readFileSync(`${root}/algorithms/${topic}.html`, "utf8");
-        assert.ok(demo.includes(`href="../${g.href}#recursion"`), `${topic}: 再帰呼び出しへのリンク`);
+        assert.ok(demo.includes(link), `${topic}: 再帰呼び出しへのリンク`);
       }
     }
     assert.ok(html.includes(`data-sample="../${g.sample}"`), `cs ${id}: 全体のコードとして ${g.sample} を読み込む`);

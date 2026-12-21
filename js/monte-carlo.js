@@ -240,6 +240,7 @@ function updateDs() {
     dsPanels,
     renderCallStack({
       label: "今回のプレイアウト経路",
+      kind: "path",
       frames: pathFrames,
       emptyText: "（次のステップで開始）",
     }) +

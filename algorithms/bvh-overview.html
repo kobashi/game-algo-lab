@@ -22,7 +22,8 @@
       <div class="lesson-box lesson-box-nested">
         <ul>
           <li>葉 = 各オブジェクト、親 = 子 AABB の合併</li>
-          <li>クエリと交差しない枝は訪問しない（剪定）</li>
+          <li>検索範囲と親の箱が重ならなければ、その中の箱も調べずに戻る（枝刈り）。
+            重なれば左の子を調べ、戻ってから右の子を調べる（<a href="../courses/cs-minimax.html#recursion">再帰呼び出しと戻り方</a>）</li>
           <li>空間固定分割（四分木）ではなく物体側の階層</li>
         </ul>
       </div>
