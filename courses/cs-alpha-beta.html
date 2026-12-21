@@ -39,7 +39,7 @@
       <p>このファイルには、次の 2 つがあります。</p>
       <ul>
         <li><code>AbKind</code>・<code>AbNode</code>: <a href="cs-minimax.html#s2">第 12 回</a>の <code>MmKind</code>・<code>MmNode</code>と、まったく同じ形の列挙型・クラスです（名前の頭文字が Mm から Ab に変わっただけ）。</li>
-        <li><code>AlphaBeta.Evaluate(n, alpha, beta)</code>: α-β 法つきの Min-Max。返す値は、枝刈りをしない<a href="cs-minimax.html">第 12 回</a>の <code>Minimax.Evaluate</code> とまったく同じです。違うのは、答えに関係ない枝を読まずに済ませる点だけです。</li>
+        <li><code>AlphaBeta.Evaluate(n, alpha, beta)</code>: α-β 法つきの Min-Max。根を <code>int.MinValue</code> から <code>int.MaxValue</code> の窓で呼んだとき、返す値は枝刈りをしない<a href="cs-minimax.html">第 12 回</a>の <code>Minimax.Evaluate</code> と同じです。途中の節点が、残りの子を呼ばずに返す数は、正確な値ではなく上限または下限です。</li>
       </ul>
       <p>
         <code>AbNode</code> のフィールド・プロパティ・コンストラクタの説明は<a href="cs-minimax.html#s2">第 12 回</a>と同じなので、ここでは繰り返しません。
@@ -143,8 +143,11 @@ beta = Math.Min(beta, v);</code></pre>
       <p>
         くわしい解説でのα＝−∞、β＝+∞という開始値は、このコードでは <code>int.MinValue</code>・<code>int.MaxValue</code>（<a href="cs-minimax.html#s2">第 12 回</a>）にあたります。
         「まだ何も分かっていない」ことを、その型で表せるいちばん外側の値で表しています。
-        α-β 法は、枝刈りをしてもしなくても、根から返る値は必ず同じです。<a href="cs-minimax.html#s3">第 12 回</a>の <code>Minimax.Evaluate</code> と見比べると、
+        根から返る値は、枝刈りをしてもしなくても同じです。<a href="cs-minimax.html#s3">第 12 回</a>の <code>Minimax.Evaluate</code> と見比べると、
         <code>if</code>・<code>return</code> の位置が増えただけで、MAX は最大・MIN は最小という規則そのものは変わっていないことが分かります。
+      </p>
+      <p>
+        既定の木では、手Mについて次の 1 往復が起きます。根は手Lを読み終えて 5 を確保しています。手Mは応手M1から 4 を受け取り、4 は α の 5 以下なので、応手M2を呼ばずに 4 を返します。この 4 は「4以下」です。応手M2まで読むと本当の値は min(4, 3) = 3 です。根は 4 以下の手Mを採らず、確保済みの 5 を維持します。その後に手Rを読んで、根の返り値は 7 になります。応手L2が β カットで返す 7 は「7以上」で、本当の値は 9 です。デモの図と一覧も、同じ言葉で表示します。
       </p>
     </section>
 

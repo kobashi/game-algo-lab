@@ -31,7 +31,9 @@ public sealed class AbNode
 public static class AlphaBeta
 {
     /// <summary>
-    /// α-β 付き Minimax。返す値は素の Minimax と同じ。
+    /// α-β 付き Minimax。
+    /// 根を int.MinValue から int.MaxValue で呼んだ返り値は、素の Minimax と同じ。
+    /// 残りの子を呼ばずに返す数は、正確な値ではなく上限または下限。
     /// 根: Evaluate(root, int.MinValue, int.MaxValue)
     /// </summary>
     public static int Evaluate(AbNode n, int alpha, int beta)

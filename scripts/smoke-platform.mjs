@@ -48,7 +48,8 @@ import { compileFns } from "../js/audio/student-task.js";
 import { checkSoundFor } from "../js/audio/audio-checks.js";
 import { TOPIC_TASKS } from "../js/audio/topic-tasks.js";
 import { createGameSim } from "../js/audio/game-sim.js";
-import { mcEstimateMoves } from "../js/tic-tac-toe.js";
+import { mcEstimateMoves, analyzeMoves, terminalValue, applyMove, isTerminal, currentPlayer, validateBoard } from "../js/tic-tac-toe.js";
+import { defaultLeafScores, siblingLeafSwaps, applyLeafSwap, isOneSiblingSwap } from "../js/maps/alpha-beta-tree.js";
 
 // --- rng ---
 const r1 = mulberry32(42);
@@ -107,6 +108,118 @@ assert.ok(idxes.size >= 2, "randomIndex spreads");
     assert.ok(exercise.urlWarnings({ d, urls: { ...urls, B: urls.A } }).length > 0);
   }
   assert.equal(boundaries.size, 10);
+}
+
+// 課題13は、既定の並びと兄弟一組の交換を受け、同じ設定や対象外の変更は注意する。
+{
+  const exercise = ASSIGNMENTS["alpha-beta"];
+  const defaults = defaultLeafScores();
+  const swaps = siblingLeafSwaps();
+  assert.equal(swaps.length, 12);
+  const identity = defaults.map((_, i) => i);
+  const one = applyLeafSwap(defaults, swaps[0]);
+  const oneSrc = applyLeafSwap(identity, swaps[0]);
+  const two = applyLeafSwap(one, swaps[1]);
+  assert.equal(isOneSiblingSwap(defaults, one), true);
+  assert.equal(isOneSiblingSwap(defaults, two), false);
+  const leafUrl = (scores, src) => {
+    const url = "https://example.org/algorithms/alpha-beta.html?leaves=" + scores.join(",");
+    return src ? url + "&src=" + src.join(",") : url;
+  };
+  const urls = { A: leafUrl(defaults), B: leafUrl(one, oneSrc) + "&speed=80" };
+  for (const swap of swaps) {
+    const scores = applyLeafSwap(defaults, swap);
+    const origin = applyLeafSwap(identity, swap);
+    for (const B of [leafUrl(scores, origin), leafUrl(scores)]) {
+      assert.deepEqual(exercise.urlWarnings({ urls: { A: urls.A, B } }), [], swap.label);
+    }
+  }
+  const mixed = oneSrc.slice();
+  // 交換後の同点の葉（3点）だけをさらに取り違えた場合も一組とは認めない。
+  const first = one.indexOf(3);
+  const last = one.lastIndexOf(3);
+  [mixed[first], mixed[last]] = [mixed[last], mixed[first]];
+  const extra = exercise.urlWarnings({ urls: { A: urls.A, B: leafUrl(one, mixed) } });
+  assert.ok(extra.some((w) => w.id === "B" && w.warn.includes("一組だけ")));
+  assert.deepEqual(exercise.urlWarnings({ d: null, urls: { ...urls, A: urls.A + "&speed=400" } }), []);
+  const same = exercise.urlWarnings({ d: null, urls: { A: urls.A, B: urls.A } });
+  assert.ok(same.some((w) => w.id === "A" && w.warn.includes("同じ設定")));
+  assert.ok(same.some((w) => w.id === "B" && w.warn.includes("同じ設定")));
+  const doubled = exercise.urlWarnings({ d: null, urls: { A: urls.A, B: leafUrl(two) } });
+  assert.ok(doubled.some((w) => w.warn.includes("一組だけ")));
+  const edited = defaults.slice();
+  edited[0] = edited[0] + 1;
+  const changed = exercise.urlWarnings({ d: null, urls: { A: urls.A, B: leafUrl(edited) } });
+  assert.ok(changed.some((w) => w.warn.includes("葉の値そのものは変えない")));
+  const mismatch = exercise.urlWarnings({ d: null, urls: { A: urls.A, B: leafUrl(one, identity) } });
+  assert.ok(mismatch.some((w) => w.warn.includes("対応していません")));
+  assert.equal(exercise.draftVersion, 3);
+  assert.ok(exercise.observe.includes("交換した葉まで探索が届いたか"));
+}
+
+// 共有 URL と編集欄で受理する盤面が、空盤から交互に打って到達できる集合と一致する。
+{
+  const reachable = new Set();
+  function visit(board, player) {
+    if (reachable.has(board)) return;
+    reachable.add(board);
+    if (isTerminal(board)) return;
+    for (let i = 0; i < 9; i++) {
+      if (board[i] === ".") visit(applyMove(board, i, player), player === "X" ? "O" : "X");
+    }
+  }
+  visit(".........", "X");
+  assert.equal(reachable.size, 5478);
+  for (let i = 0; i < 3 ** 9; i++) {
+    const board = Array.from(i.toString(3).padStart(9, "0"), (n) => ".XO"[n]).join("");
+    assert.equal(validateBoard(board).legal, reachable.has(board), board);
+  }
+}
+
+// 課題14は、同じ初手隅で α-β だけを切り替えた組を受け、盤面のずれと同じ設定は注意する。
+{
+  const exercise = ASSIGNMENTS["tic-tac-toe"];
+  const practice = "XX.O.O...";
+  const result = analyzeMoves(practice, { alphaBeta: false, memo: false, symmetry: false });
+  const byIndex = Object.fromEntries(result.moves.map((m) => [m.index, m.value]));
+  assert.equal(result.mover, "X");
+  assert.equal(byIndex[2], 1);
+  assert.equal(byIndex[4], 1);
+  assert.equal(byIndex[6], -1);
+  const child = applyMove(practice, 2, result.mover);
+  assert.equal(isTerminal(child), true);
+  assert.equal(terminalValue(child), -1);
+  assert.equal(currentPlayer(child), "O");
+  const withAb = analyzeMoves(practice, { alphaBeta: true, memo: false, symmetry: false });
+  assert.equal(withAb.moves.find((m) => m.index === 2).value, 1);
+  assert.equal(withAb.moves.find((m) => m.index === 6).value, -1);
+
+  const corner = "https://example.org/algorithms/tic-tac-toe.html?preset=open-corner";
+  const quiet = exercise.urlWarnings({
+    d: null,
+    urls: { A: corner + "&ab=0", B: corner + "&ab=1&board=X........" },
+  });
+  assert.deepEqual(quiet, []);
+  const oldUrl = exercise.urlWarnings({
+    d: null,
+    urls: { A: corner, B: corner + "&ab=1" },
+  });
+  assert.deepEqual(oldUrl, []);
+  const same = exercise.urlWarnings({ d: null, urls: { A: corner, B: corner } });
+  assert.ok(same.some((w) => w.id === "A" && w.warn.includes("同じ設定")));
+  assert.ok(same.some((w) => w.id === "B" && w.warn.includes("同じ設定")));
+  const played = exercise.urlWarnings({
+    d: null,
+    urls: { A: corner + "&board=X........", B: corner + "&ab=1&board=X...O...." },
+  });
+  assert.ok(played.some((w) => w.warn.includes("盤面が違います")));
+  assert.ok(played.some((w) => w.warn.includes("初手: 隅")));
+  const memo = exercise.urlWarnings({
+    d: null,
+    urls: { A: corner + "&memo=1", B: corner + "&ab=1&sym=1" },
+  });
+  assert.ok(memo.some((w) => w.warn.includes("メモ化と対称性除去はオフ")));
+  assert.equal(exercise.draftVersion, 3);
 }
 
 // --- grid ops ---

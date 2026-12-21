@@ -140,13 +140,16 @@ export function terminalValue(board) {
 }
 
 /**
- * 局面の合法性チェック（編集モード用）
+ * 局面の合法性チェック（編集モード・共有 URL 用）
  * X と O の個数差は 0（Xの手番）か 1（Oの手番）以外は非法。
  * 両者同時に3並びが揃っている場合も非法。
  * @param {string} board
  * @returns {{ legal: boolean, reason: string }}
  */
 export function validateBoard(board) {
+  if (typeof board !== "string" || !/^[XO.]{9}$/.test(board)) {
+    return { legal: false, reason: "盤面は X, O, . の9文字で指定します" };
+  }
   const x = countPiece(board, "X");
   const o = countPiece(board, "O");
   const diff = x - o;
@@ -164,6 +167,10 @@ export function validateBoard(board) {
   );
   if (xWinLines.length > 0 && oWinLines.length > 0) {
     return { legal: false, reason: "X と O が同時に3並びしています（非法）" };
+  }
+  // 3つ並べた人が最後に打った人でなければ、終局後に着手している。
+  if ((xWinLines.length && diff !== 1) || (oWinLines.length && diff !== 0)) {
+    return { legal: false, reason: "3つ並べた後に相手が着手しています" };
   }
   return { legal: true, reason: "" };
 }
@@ -629,6 +636,9 @@ function runBrowserUi() {
   mountGlossary();
 
   const boardEl = document.getElementById("ttt-board");
+  const shareBoardEl = /** @type {HTMLInputElement | null} */ (
+    document.getElementById("ttt-share-board")
+  );
   const dsPanels = document.getElementById("ds-panels");
   const presetEl = /** @type {HTMLSelectElement | null} */ (
     document.getElementById("preset")
@@ -1083,7 +1093,12 @@ function runBrowserUi() {
     );
   }
 
+  function syncShareBoard() {
+    if (shareBoardEl && shareBoardEl.value !== board) shareBoardEl.value = board;
+  }
+
   function renderAll() {
+    syncShareBoard();
     renderBoard();
     renderSymmetryPanel();
     renderMeasurePanel();
@@ -1092,6 +1107,25 @@ function runBrowserUi() {
   /* ---- イベント ---- */
 
   presetEl?.addEventListener("change", () => loadPreset(presetEl.value));
+  shareBoardEl?.addEventListener("change", () => {
+    const raw = String(shareBoardEl.value ?? "");
+    if (raw === board) return;
+    const verdict = validateBoard(raw);
+    if (!verdict.legal) {
+      board = getPreset(presetEl?.value || DEFAULT_PRESET_ID).board;
+      lastAnalysis = null;
+      lastMc = null;
+      setStatus("盤面を読み取れなかったので、プリセットの盤面に戻しました。");
+      renderAll();
+      return;
+    }
+    stopStep();
+    board = raw;
+    lastAnalysis = null;
+    lastMc = null;
+    setStatus(isTerminal(board) ? "共有した終局の盤面を復元しました。" : `共有した盤面を復元しました。手番は ${currentPlayer(board)} です。`);
+    renderAll();
+  });
   btnReset?.addEventListener("click", () => resetBoard());
   btnAnalyze?.addEventListener("click", () => analyzeCurrent());
   btnCompare?.addEventListener("click", () => compareConfigs());
@@ -1154,6 +1188,7 @@ function runBrowserUi() {
     sym: { el: toggleSymEl, kind: "checkbox" },
     mcn: { el: nEl, kind: "number", shareAlways: true },
     mcseed: { el: seedEl, kind: "number", shareAlways: true },
+    board: { el: shareBoardEl, kind: "text", shareAlways: true },
   };
   mountShareLink({
     spec: urlSpec,
