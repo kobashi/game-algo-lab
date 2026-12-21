@@ -23,7 +23,7 @@
         <strong>目次</strong>
         <ol>
           <li><a href="#s1">Min-Maxのおさらい：全部の葉を読む</a></li>
-          <li><a href="#s2">読まなくてもいい枝がある</a></li>
+          <li><a href="#s2">お菓子選びで考える枝刈り</a>（<a href="#snack-beta">βカット</a>・<a href="#snack-alpha">αカット</a>）</li>
           <li><a href="#s3">αとβ ―― 自分の下限、相手の上限</a></li>
           <li><a href="#s4">手Lを読む：βカット</a></li>
           <li><a href="#s5">手Mを読む：αカット</a></li>
@@ -146,17 +146,115 @@
     </section>
 
     <!-- 2 -->
-    <section class="guide-section" id="s2" aria-labelledby="s2-h">
-      <h2 id="s2-h">2. 読まなくてもいい枝がある</h2>
+    <section class="guide-section" id="s2" aria-labelledby="s2-h" style="scroll-margin-top: 7rem">
+      <h2 id="s2-h">2. お菓子選びで考える枝刈り</h2>
       <p>
-        お姉さんが「二人が選んだお菓子のうち、安い方に決める」と言いました。あなたはもう200円のお菓子を見つけています。
-        お姉さんが選んでいる棚をのぞいたら、いちばん安い商品でも350円でした。もう棚の残りを全部見る必要はありません。
-        350円はどうせ200円より高いので、今日のおやつは200円の方に決まっているからです。
+        弟と妹は、お楽しみ会に持っていくお菓子を、二つの棚から2個ずつ、合計4個買うことにしました。
+        お姉さんが「そのうち1個は私がおごるよ。残りの3個は二人のおこづかいで買ってね」と言いました。
       </p>
       <p>
-        ゲームの探索でも、同じことが起こります。すでに分かっている答えより悪くなることが途中で分かった枝は、
-        最後まで読まなくても、<span class="term" data-term="pruning">枝刈り</span>してよいのです。
-        α-β法は、Min-Maxと必ず同じ答えを返しながら、この枝刈りをする方法です。
+        買う4個はもう決まっています。たとえば姉に30円のものをおごってもらうより、50円のものをおごってもらう方が、
+        弟と妹のおこづかいは20円多く残ります。だから<strong>弟と妹は高い方を姉に頼みます（MAX）</strong>。
+        一方、<strong>姉は出費を抑えるために安い方を選びます（MIN）</strong>。ここでは、姉が払う金額をゲームの得点と考えます。
+      </p>
+      <p>おごる1個の決め方を2通り試します。どちらも、最後の値札を見る前に姉の支払額を当ててみましょう。</p>
+
+      <h3 id="snack-beta" style="scroll-margin-top: 7rem">βカット　最後に姉が選ぶ場合</h3>
+      <p>
+        姉は「それぞれの棚から、おごってほしいものを一つずつ選んでね。その二つのうち、安い方を私が払うよ」と言います。
+        弟と妹は分担して、それぞれの棚でいちばん高いものを探します。
+      </p>
+      <p>弟は「僕の棚は50円と30円。50円の方を頼もう」。妹は「こっちはもう70円のがあったよ。もう一つはまだ見てないけど……」</p>
+      <p><strong>妹がもう一つの値札を見る前に、姉の支払額は分かりますか？</strong></p>
+      <figure class="guide-figure">
+        <svg viewBox="0 0 400 216" style="min-width: 0; max-width: 520px" role="img" aria-labelledby="shelf-title shelf-desc">
+          <title id="shelf-title">弟と妹が別々の棚でいちばん高いお菓子を探す</title>
+          <desc id="shelf-desc">弟の棚は50円と30円で最高額は50円。妹の棚では70円のお菓子が見つかり、もう一つはまだ値段が分からない。姉は二人の候補の安い方を買う。</desc>
+          <g text-anchor="middle" font-size="15" fill="#e8eef6">
+            <rect x="100" y="4" width="200" height="36" rx="8" fill="#241a2d" stroke="#c08fe0" stroke-width="2" />
+            <text x="200" y="28" font-weight="bold">姉　安い方を買う（MIN）</text>
+            <path d="M200 40 V56 H100 V72 M200 56 H300 V72" fill="none" stroke="#8492a6" stroke-width="2" />
+            <g fill="#1a2536" stroke="#5b9fd4" stroke-width="1.5">
+              <rect x="6" y="72" width="188" height="136" rx="10" />
+              <rect x="206" y="72" width="188" height="136" rx="10" />
+            </g>
+            <text x="100" y="96">弟の棚（MAX）</text>
+            <text x="300" y="96">妹の棚（MAX）</text>
+            <g fill="#101823" stroke="#8492a6">
+              <rect x="21" y="110" width="74" height="39" rx="5" />
+              <rect x="105" y="110" width="74" height="39" rx="5" />
+              <rect x="221" y="110" width="74" height="39" rx="5" />
+              <rect x="305" y="110" width="74" height="39" rx="5" stroke-dasharray="4 3" />
+            </g>
+            <text x="58" y="135">50円</text><text x="142" y="135">30円</text>
+            <text x="258" y="135">70円</text><text x="342" y="135">？円</text>
+            <path d="M21 155 H179 M221 155 H379" stroke="#8492a6" stroke-width="3" />
+            <text x="100" y="188" fill="#92e4b2" font-weight="bold">最高額は50円</text>
+            <text x="300" y="188" fill="#f2cc8f" font-weight="bold">最高額は70円以上</text>
+          </g>
+        </svg>
+        <figcaption>「？」のお菓子が20円なら、妹はどれを選ぶでしょう。90円ならどうでしょう。二つの場合で、姉が払う金額を比べてみましょう。</figcaption>
+      </figure>
+      <details class="lesson-details">
+        <summary>答えと理由を確かめる</summary>
+        <p>残りが20円なら妹は70円を選び、90円なら妹は90円を選びます。どちらの場合も、姉は弟が選んだ<strong>50円</strong>のお菓子を買います。</p>
+        <p>妹の棚の最高額はまだ分かりません。でも、すでに70円のお菓子があるので、妹が選ぶのは少なくとも70円のお菓子です。姉が払う金額は、ここで決まります。</p>
+      </details>
+      <p>
+        弟の棚の最高額を <strong>X円</strong>とすると、妹が<strong>X円以上</strong>のお菓子を一つ見つけた時点で、姉の支払額はX円に決まります。
+        二人の候補が同じ値段なら、どちらを買っても支払額はX円です。
+        このように、答えが変わらないと分かったところで残りの探索を省くことを<span class="term" data-term="pruning">枝刈り</span>といいます。
+        この例では、姉が払う金額の上限（β）がX円です。妹が探している最高額がこの上限以上だと分かったので、残りを調べずに済みます。これが<strong>βカット</strong>です。
+      </p>
+
+      <h3 id="snack-alpha" style="scroll-margin-top: 7rem">αカット　最後に弟と妹が選ぶ場合</h3>
+      <p>
+        今度は別の4個で、選ぶ順番を入れ替えます。姉は「私がチョコの棚とクッキーの棚から一つずつ候補を出すね。
+        その二つのうち、どちらをおごってほしいかは二人で決めていいよ」と言います。
+      </p>
+      <p>
+        姉は出費を抑えるため、各棚で安い方を候補にします。弟と妹は、おこづかいが多く残るように、候補のうち高い方を姉に頼みます。
+      </p>
+      <p>チョコは50円と90円なので、姉は50円の方を候補にしました。クッキーは一つが40円です。</p>
+      <p><strong>もう一つのクッキーの値段によって、弟と妹が姉に頼むお菓子は変わるでしょうか？</strong></p>
+      <figure class="guide-figure">
+        <svg viewBox="0 0 400 216" style="min-width: 0; max-width: 520px" role="img" aria-labelledby="cookie-title cookie-desc">
+          <title id="cookie-title">姉が各棚から安い方を選び、弟と妹がそのうち高い方を頼む</title>
+          <desc id="cookie-desc">チョコは50円と90円なので姉の候補は50円。クッキーは40円と未確認の1個なので姉の候補は40円以下。弟と妹は高い方を姉に頼む。</desc>
+          <g text-anchor="middle" font-size="15" fill="#e8eef6">
+            <rect x="78" y="4" width="244" height="36" rx="8" fill="#1a2536" stroke="#5b9fd4" stroke-width="2" />
+            <text x="200" y="28" font-weight="bold">弟と妹　高い方を頼む（MAX）</text>
+            <path d="M200 40 V56 H100 V72 M200 56 H300 V72" fill="none" stroke="#8492a6" stroke-width="2" />
+            <g fill="#241a2d" stroke="#c08fe0" stroke-width="1.5">
+              <rect x="6" y="72" width="188" height="136" rx="10" />
+              <rect x="206" y="72" width="188" height="136" rx="10" />
+            </g>
+            <text x="100" y="96">姉が選ぶチョコ（MIN）</text>
+            <text x="300" y="96">姉が選ぶクッキー（MIN）</text>
+            <g fill="#101823" stroke="#8492a6">
+              <rect x="21" y="110" width="74" height="39" rx="5" />
+              <rect x="105" y="110" width="74" height="39" rx="5" />
+              <rect x="221" y="110" width="74" height="39" rx="5" />
+              <rect x="305" y="110" width="74" height="39" rx="5" stroke-dasharray="4 3" />
+            </g>
+            <text x="58" y="135">50円</text><text x="142" y="135">90円</text>
+            <text x="258" y="135">40円</text><text x="342" y="135">？円</text>
+            <path d="M21 155 H179 M221 155 H379" stroke="#8492a6" stroke-width="3" />
+            <text x="100" y="188" fill="#92e4b2" font-weight="bold">最安値は50円</text>
+            <text x="300" y="188" fill="#f2cc8f" font-weight="bold">最安値は40円以下</text>
+          </g>
+        </svg>
+        <figcaption>「？」が30円と80円の場合を考えましょう。まず姉が候補にするクッキーを選び、次に弟と妹がどちらを姉に頼むか考えます。</figcaption>
+      </figure>
+      <details class="lesson-details">
+        <summary>答えと理由を確かめる</summary>
+        <p><strong>弟と妹はどちらの場合も50円のチョコを頼みます。</strong> もう一つが30円なら姉は30円のクッキーを、80円なら40円のクッキーを候補にします。どちらも50円より安いからです。</p>
+        <p>たとえば80円のクッキーがあっても、姉は40円の方を候補に出します。弟と妹が選べるのは、姉が候補に出した二つだけです。</p>
+      </details>
+      <p>
+        チョコの候補が<strong>X円</strong>なら、弟と妹はそれを頼めば少なくともX円分をおごってもらえます。これが下限（α）です。
+        姉が<strong>X円以下</strong>のクッキーを見つけたら、残りを調べても姉の支払額は変わりません。
+        このように、MINが調べている途中で、値がα以下だと分かって残りを省くのが<strong>αカット</strong>です。
       </p>
     </section>
 
@@ -201,9 +299,11 @@
     <section class="guide-section" id="s4" aria-labelledby="s4-h">
       <h2 id="s4-h">4. 手Lを読む：βカット</h2>
       <p>
-        では、実際の木で追ってみましょう。根はまず手L（相手の番）を読み始めます。この時点でα=−∞、β=+∞で、まだ何も刈れません。
+        図3を、<a href="#snack-beta">高いお菓子を探す例</a>と比べてみましょう。10円を1点とすると、50円は5点、70円は7点です。手Lが姉、応手L1が弟の棚、応手L2が妹の棚に当たります。
+        根はまず手L（相手の番）を読み始めます。この時点でα=−∞、β=+∞で、まだ何も刈れません。
         応手L1（自分の番）を読むと、葉L1a=5、L1b=3で、大きい方の5が応手L1の値になります。
-        手Lは相手の番（小さい方を選ぶ）なので、「手Lは悪くても5以下にはできる」と分かります。これが、次に読む応手L2にとってのβ=5になります。
+        手Lは小さい方を選ぶので、応手L1を選べば5点に抑えられます。姉が払う金額は高くても50円、というのと同じです。
+        この上限が、次に読む応手L2にとってのβ=5です。
       </p>
       <figure class="guide-figure">
         <svg viewBox="0 0 640 330" role="img" aria-label="手Lの部分木。応手L1は葉5と3を読みv=5。応手L2は最初の葉L2aが7でβ(5)以上になり、葉L2bを読まずに打ち切る（βカット）">
@@ -255,10 +355,14 @@
     <section class="guide-section" id="s5" aria-labelledby="s5-h">
       <h2 id="s5-h">5. 手Mを読む：αカット</h2>
       <p>
+        <a href="#snack-alpha">弟と妹が最後に選ぶ例</a>では、50円のチョコを頼めると分かった後、姉が40円のクッキーを見つけました。
+        手Lがチョコ、手Mがクッキーです。図4の応手M1が40円のクッキー、応手M2がまだ値札を見ていないクッキーに当たります。
+      </p>
+      <p>
         手Lが終わり、根（自分の番）は「少なくとも5は確保できる」と分かりました。これが根のα=5です。
         次に手Mを読み始めるとき、このα=5を引き継ぎます。
         応手M1を読むと、葉M1a=4、M1b=2で、大きい方の4が応手M1の値になります。
-        手Mは相手の番なので、「手Mは悪くても4以下にはできる」と分かります。4はすでにα（5）以下です。
+        手Mでは相手が小さい方を選ぶので、手Mの値は4以下です。手Lの5点に届かないため、応手M2を調べずに手Rへ進めます。
       </p>
       <figure class="guide-figure">
         <svg viewBox="0 0 640 330" role="img" aria-label="手Mの部分木。応手M1は葉4と2を読みv=4。4は根から引き継いだα(5)以下なので、応手M2は葉2枚とも読まずに打ち切る（αカット）">
