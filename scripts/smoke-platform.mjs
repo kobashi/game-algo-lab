@@ -1231,6 +1231,29 @@ function mockControl(kind, value, extra = {}) {
   }
 }
 
+// --- 共通解説と各デモの往復、従来の第12回への直リンク ---
+{
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const guide = fs.readFileSync(`${root}/courses/guide-recursion.html`, "utf8");
+  const link = 'href="../courses/guide-recursion.html"';
+  for (const frames of [[], [{ title: "根" }, { title: "子" }]]) {
+    assert.ok(renderCallStack({ frames }).includes(link), "コールスタックから再帰呼び出しへ");
+    assert.doesNotMatch(renderCallStack({ frames, kind: "path" }), /再帰|guide-recursion/);
+  }
+  const stacks = ["dfs", "minimax", "alpha-beta", "tic-tac-toe", "and-or"];
+  const others = ["nim", "othello-4x4", "chopsticks", "quadtree", "bvh-overview"];
+  for (const topic of [...stacks, ...others]) {
+    const demo = fs.readFileSync(`${root}/algorithms/${topic}.html`, "utf8");
+    assert.ok(guide.includes(`href="../algorithms/${topic}.html`), `共通解説から ${topic} へ`);
+    if (others.includes(topic)) assert.ok(demo.includes(link), `${topic} から共通解説へ`);
+  }
+  for (const page of ["intro", "cs-minimax", "guide-minimax"]) {
+    const html = fs.readFileSync(`${root}/courses/${page}.html`, "utf8");
+    assert.ok(html.includes('href="guide-recursion.html"'), `${page} から共通解説へ`);
+  }
+  assert.ok(guide.includes('href="cs-minimax.html#recursion"'));
+}
+
 // --- 入門コースの C# 解説（courses/cs-*.html）: ファイル・サンプル・リンク先があり、抜き出したコードがサンプルと一致する ---
 {
   const root = fileURLToPath(new URL("..", import.meta.url));
@@ -1248,15 +1271,6 @@ function mockControl(kind, value, extra = {}) {
     if (id === "minimax") {
       assert.match(html, /<h3 id="recursion"/);
       assert.ok(html.includes('href="#recursion"'), "C# 解説の目次から再帰呼び出しへ");
-      const link = `href="../${g.href}#recursion"`;
-      for (const frames of [[], [{ title: "根" }, { title: "子" }]]) {
-        assert.ok(renderCallStack({ frames }).includes(link), "コールスタックから再帰呼び出しへ");
-        assert.doesNotMatch(renderCallStack({ frames, kind: "path" }), /再帰|#recursion/);
-      }
-      for (const topic of ["nim", "othello-4x4", "chopsticks", "quadtree", "bvh-overview"]) {
-        const demo = fs.readFileSync(`${root}/algorithms/${topic}.html`, "utf8");
-        assert.ok(demo.includes(link), `${topic}: 再帰呼び出しへのリンク`);
-      }
     }
     assert.ok(html.includes(`data-sample="../${g.sample}"`), `cs ${id}: 全体のコードとして ${g.sample} を読み込む`);
     assert.ok(html.includes(`../algorithms/${id}.html`), `cs ${id}: デモへのリンクがある`);

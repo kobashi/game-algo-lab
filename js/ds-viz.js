@@ -145,7 +145,7 @@ export function renderCallStack({
   const title = `${escapeHtml(label)} <span class="ds-type">${isPath ? "経路" : "Call Stack / 再帰"}</span>`;
   const caption = isPath
     ? '<p class="ds-caption">下から上へ、根からたどった順に読みます。</p>'
-    : '<p class="ds-caption"><a href="../courses/cs-minimax.html#recursion">再帰呼び出しと戻り方</a>　呼び出すと上に1段増え、return でその1段が外れます。</p>';
+    : '<p class="ds-caption"><a href="../courses/guide-recursion.html">再帰呼び出しと戻り方</a>　呼び出すと上に1段増え、return でその1段が外れます。</p>';
   if (!frames.length) {
     return wrapDsBlock(
       label,
