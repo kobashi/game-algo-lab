@@ -48,7 +48,7 @@ import { compileFns } from "../js/audio/student-task.js";
 import { checkSoundFor } from "../js/audio/audio-checks.js";
 import { TOPIC_TASKS } from "../js/audio/topic-tasks.js";
 import { createGameSim } from "../js/audio/game-sim.js";
-import { mcEstimateMoves, analyzeMoves, terminalValue, applyMove, isTerminal, currentPlayer } from "../js/tic-tac-toe.js";
+import { mcEstimateMoves, analyzeMoves, terminalValue, applyMove, isTerminal, currentPlayer, validateBoard } from "../js/tic-tac-toe.js";
 import { defaultLeafScores, siblingLeafSwaps, applyLeafSwap, isOneSiblingSwap } from "../js/maps/alpha-beta-tree.js";
 
 // --- rng ---
@@ -115,7 +115,7 @@ assert.ok(idxes.size >= 2, "randomIndex spreads");
   const exercise = ASSIGNMENTS["alpha-beta"];
   const defaults = defaultLeafScores();
   const swaps = siblingLeafSwaps();
-  assert.ok(swaps.length >= 2);
+  assert.equal(swaps.length, 12);
   const identity = defaults.map((_, i) => i);
   const one = applyLeafSwap(defaults, swaps[0]);
   const oneSrc = applyLeafSwap(identity, swaps[0]);
@@ -127,6 +127,20 @@ assert.ok(idxes.size >= 2, "randomIndex spreads");
     return src ? url + "&src=" + src.join(",") : url;
   };
   const urls = { A: leafUrl(defaults), B: leafUrl(one, oneSrc) + "&speed=80" };
+  for (const swap of swaps) {
+    const scores = applyLeafSwap(defaults, swap);
+    const origin = applyLeafSwap(identity, swap);
+    for (const B of [leafUrl(scores, origin), leafUrl(scores)]) {
+      assert.deepEqual(exercise.urlWarnings({ urls: { A: urls.A, B } }), [], swap.label);
+    }
+  }
+  const mixed = oneSrc.slice();
+  // 交換後の同点の葉（3点）だけをさらに取り違えた場合も一組とは認めない。
+  const first = one.indexOf(3);
+  const last = one.lastIndexOf(3);
+  [mixed[first], mixed[last]] = [mixed[last], mixed[first]];
+  const extra = exercise.urlWarnings({ urls: { A: urls.A, B: leafUrl(one, mixed) } });
+  assert.ok(extra.some((w) => w.id === "B" && w.warn.includes("一組だけ")));
   assert.deepEqual(exercise.urlWarnings({ d: null, urls: { ...urls, A: urls.A + "&speed=400" } }), []);
   const same = exercise.urlWarnings({ d: null, urls: { A: urls.A, B: urls.A } });
   assert.ok(same.some((w) => w.id === "A" && w.warn.includes("同じ設定")));
@@ -141,6 +155,25 @@ assert.ok(idxes.size >= 2, "randomIndex spreads");
   assert.ok(mismatch.some((w) => w.warn.includes("対応していません")));
   assert.equal(exercise.draftVersion, 3);
   assert.ok(exercise.observe.includes("交換した葉まで探索が届いたか"));
+}
+
+// 共有 URL と編集欄で受理する盤面が、空盤から交互に打って到達できる集合と一致する。
+{
+  const reachable = new Set();
+  function visit(board, player) {
+    if (reachable.has(board)) return;
+    reachable.add(board);
+    if (isTerminal(board)) return;
+    for (let i = 0; i < 9; i++) {
+      if (board[i] === ".") visit(applyMove(board, i, player), player === "X" ? "O" : "X");
+    }
+  }
+  visit(".........", "X");
+  assert.equal(reachable.size, 5478);
+  for (let i = 0; i < 3 ** 9; i++) {
+    const board = Array.from(i.toString(3).padStart(9, "0"), (n) => ".XO"[n]).join("");
+    assert.equal(validateBoard(board).legal, reachable.has(board), board);
+  }
 }
 
 // 課題14は、同じ初手隅で α-β だけを切り替えた組を受け、盤面のずれと同じ設定は注意する。

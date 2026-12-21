@@ -189,7 +189,7 @@ function applyOrigin() {
     if (srcEl) srcEl.value = leafOrigin.join(",");
     return null;
   }
-  const parts = raw.split(",").map((t) => Number(t.trim()));
+  const parts = raw.split(",").map((t) => t.trim() === "" ? NaN : Number(t));
   const seen = new Set(parts);
   const ok = parts.length === n
     && parts.every((v) => Number.isInteger(v) && v >= 0 && v < n)
@@ -633,6 +633,7 @@ btnReset?.addEventListener("click", () => {
   setStatus("探索をリセットしました（葉の値は維持）");
 });
 if (leavesEl) leavesEl.value = defaultLeavesString();
+if (srcEl) srcEl.value = identityOrigin().join(",");
 const urlSpec = {
   leaves: { el: leavesEl, kind: "text", shareAlways: true },
   src: {

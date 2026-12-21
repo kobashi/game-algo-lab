@@ -140,7 +140,7 @@ export function terminalValue(board) {
 }
 
 /**
- * 局面の合法性チェック（編集モード用）
+ * 局面の合法性チェック（編集モード・共有 URL 用）
  * X と O の個数差は 0（Xの手番）か 1（Oの手番）以外は非法。
  * 両者同時に3並びが揃っている場合も非法。
  * @param {string} board
@@ -167,6 +167,10 @@ export function validateBoard(board) {
   );
   if (xWinLines.length > 0 && oWinLines.length > 0) {
     return { legal: false, reason: "X と O が同時に3並びしています（非法）" };
+  }
+  // 3つ並べた人が最後に打った人でなければ、終局後に着手している。
+  if ((xWinLines.length && diff !== 1) || (oWinLines.length && diff !== 0)) {
+    return { legal: false, reason: "3つ並べた後に相手が着手しています" };
   }
   return { legal: true, reason: "" };
 }
@@ -1105,7 +1109,7 @@ function runBrowserUi() {
   presetEl?.addEventListener("change", () => loadPreset(presetEl.value));
   shareBoardEl?.addEventListener("change", () => {
     const raw = String(shareBoardEl.value ?? "");
-    if (!raw || raw === board) return;
+    if (raw === board) return;
     const verdict = validateBoard(raw);
     if (!verdict.legal) {
       board = getPreset(presetEl?.value || DEFAULT_PRESET_ID).board;
@@ -1119,6 +1123,7 @@ function runBrowserUi() {
     board = raw;
     lastAnalysis = null;
     lastMc = null;
+    setStatus(isTerminal(board) ? "共有した終局の盤面を復元しました。" : `共有した盤面を復元しました。手番は ${currentPlayer(board)} です。`);
     renderAll();
   });
   btnReset?.addEventListener("click", () => resetBoard());

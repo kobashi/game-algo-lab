@@ -210,7 +210,7 @@ function alphaBetaUrlWarnings(data) {
     let src = identity.slice();
     let srcOk = true;
     if (srcPresent) {
-      const parts = srcRaw.split(",").map((s) => Number(s.trim()));
+      const parts = srcRaw.split(",").map((s) => s.trim() === "" ? NaN : Number(s));
       const seen = new Set(parts);
       if (
         parts.length !== n
@@ -248,7 +248,9 @@ function alphaBetaUrlWarnings(data) {
     warnings.push({ id: "B", warn: "URL A と URL B が同じ設定です" });
   }
   if (!aDefault) warnings.push({ id: "A", warn: "A は既定の並びにしてください" });
-  if (!same && aDefault && a.clean && b.clean && !isOneSiblingSwap(defaults, b.leaves)) {
+  // 同点の葉があるので、元位置を保存した URL では位置の交換を直接検査する。
+  const singleSwap = b.srcPresent ? isOneSiblingSwap(identity, b.src) : isOneSiblingSwap(defaults, b.leaves);
+  if (!same && aDefault && a.clean && b.clean && !singleSwap) {
     warnings.push({ id: "B", warn: "B は同じ親の下の枝を一組だけ入れ替えてください" });
   }
   return warnings;
