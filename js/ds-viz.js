@@ -132,19 +132,25 @@ export function setPanel(el, html) {
  * コールスタック（再帰呼び出しのイメージ）
  * 配列の末尾 = スタックトップ（現在の呼び出し）
  * 表示は頂→底（上が現在＝新しいフレーム、下が最初の呼び出し）
- * @param {{label?: string, frames: {title: string, detail?: string}[], emptyText?: string}} opts
+ * 経路だけを表示するときは kind: "path" を指定する。
+ * @param {{label?: string, frames: {title: string, detail?: string}[], emptyText?: string, kind?: "call"|"path"}} opts
  */
 export function renderCallStack({
   label = "コールスタック",
   frames,
   emptyText = "（空）",
+  kind = "call",
 }) {
+  const isPath = kind === "path";
+  const title = `${escapeHtml(label)} <span class="ds-type">${isPath ? "経路" : "Call Stack / 再帰"}</span>`;
+  const caption = isPath
+    ? '<p class="ds-caption">下から上へ、根からたどった順に読みます。</p>'
+    : '<p class="ds-caption"><a href="../courses/guide-recursion.html">再帰呼び出しと戻り方</a>　呼び出すと上に1段増え、return でその1段が外れます。</p>';
   if (!frames.length) {
     return wrapDsBlock(
       label,
-      `${escapeHtml(label)} <span class="ds-type">Call Stack / 再帰</span>`,
-      `<p class="ds-empty">${escapeHtml(emptyText)}</p>
-        <p class="ds-caption">C# イメージ: 再帰呼び出しのたびにフレームが積まれ、return で外れる</p>`
+      title,
+      `${caption}<p class="ds-empty">${escapeHtml(emptyText)}</p>`
     );
   }
 
@@ -166,13 +172,12 @@ export function renderCallStack({
 
   return wrapDsBlock(
     label,
-    `${escapeHtml(label)} <span class="ds-type">Call Stack / 再帰</span>`,
-    `<div class="call-stack" aria-label="コールスタック（上が現在の呼び出し）">
-        <div class="call-stack-end">頂（現在）</div>
+    title,
+    `${caption}<div class="call-stack" aria-label="${isPath ? "探索経路（下が根）" : "コールスタック（上が現在の呼び出し）"}">
+        <div class="call-stack-end">${isPath ? "経路の先端" : "頂（現在）"}</div>
         ${rows}
-        <div class="call-stack-end">底（最初の呼び出し）</div>
-      </div>
-      <p class="ds-caption">上が現在の呼び出し。深さ = 再帰のネスト。行き止まりで return → バックトラック</p>`
+        <div class="call-stack-end">${isPath ? "根" : "底（最初の呼び出し）"}</div>
+      </div>`
   );
 }
 

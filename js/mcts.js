@@ -845,6 +845,7 @@ function runBrowserUi() {
       }) +
         renderCallStack({
           label: "直近 Selection 経路",
+          kind: "path",
           frames: pathFrames,
           emptyText: "（1ステップで経路が表示されます）",
         }) +

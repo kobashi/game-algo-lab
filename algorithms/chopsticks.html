@@ -29,8 +29,8 @@
       <summary>このデモで学ぶこと</summary>
       <div class="lesson-box lesson-box-nested">
         <ul>
-          <li><strong>ゲーム「グラフ」</strong>: 割り箸は同じ局面に何度も戻れるため、根から葉へ一方向に読む
-            通常の Min-Max（深さ優先の再帰）が使えない（学習目標1）</li>
+          <li><strong>ゲーム「グラフ」</strong>: 割り箸は同じ局面に何度も戻れるため、
+            終局まで<a href="../courses/guide-recursion.html">再帰呼び出し</a>を続けると、同じ手順を繰り返して止まらないことがある（学習目標1）</li>
           <li><strong>後退解析</strong>: 終局（合法手0件 = 手番側の負け）を波0として、
             「ある手で相手LOSEに行ければWIN」「すべての手が相手WINに行けばLOSE」を波ごとに広げていく。
             最後まで確定しない局面が<strong>引き分け（ループ）</strong>（学習目標2）</li>

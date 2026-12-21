@@ -24,7 +24,7 @@
         <strong>目次</strong>
         <ol>
           <li><a href="#s1">このコードがすること</a></li>
-          <li><a href="#s2">新しく出てくる C# の文法</a></li>
+          <li><a href="#s2">新しく出てくる C# の文法</a> ／ <a href="#recursion">2.4 再帰呼び出し</a></li>
           <li><a href="#s3">計算式とアルゴリズムのポイント</a></li>
           <li><a href="#s4">呼び出してみる（Main と出力）</a></li>
           <li><a href="#s5">まとめと、やってみよう</a></li>
@@ -132,7 +132,13 @@ public MmNode(string id, string label, MmKind kind, int? score = null)
       </div>
 
       <div class="cs-syntax">
-        <h3 id="recursion">2.4 再帰呼び出し　子に進み、値を持って親に戻る</h3>
+        <h3 id="recursion" style="scroll-margin-top: 7rem">2.4 再帰呼び出し　子に進み、値を持って親に戻る</h3>
+        <p>
+          <code>Evaluate</code> の中で、子の点数を求めるためにもう一度 <code>Evaluate</code> を呼びます。
+          呼び出し元がどこで待ち、どこから再開するかは、共通解説
+          <a href="guide-recursion.html">「再帰呼び出しと戻り方」</a>で1ステップずつ試せます。
+        </p>
+        <p>Min-Max の <code>Evaluate</code> が返すのは点数です。葉に着いたら、そこで呼び出しを止めて点数を返します。葉と MAX の処理を見てみましょう。</p>
         <pre class="code-block cs-excerpt"><code>public static int Evaluate(MmNode n)
 {
     if (n.Kind == MmKind.Leaf)
@@ -146,18 +152,19 @@ public MmNode(string id, string label, MmKind kind, int? score = null)
         return best;
     }</code></pre>
         <p>
-          <code>Evaluate(child)</code> は「この子の点数を求めて」と、同じメソッドを子に対して呼ぶ命令です。これを<strong>再帰呼び出し</strong>といいます。
-          親は子から値が返るまで、この行で待ちます。待っている間も、親の途中の値と <code>foreach</code> の続きは保存されます。
+          親は <code>Evaluate(child)</code> で子の点数を求め、その値が返るまでこの行で待ちます。
+          戻ったら、まず <code>Math.Max</code> で子の点数と親の <code>best</code> を比べ、大きい方を親の <code>best</code> に入れます。
+          それから <code>foreach</code> で次の子に進みます。
         </p>
-        <p>第4節の木で、最初の手 L を読んでみましょう。</p>
+        <p><a href="#s4">第4節の木</a>で、最初の手 L を読んでみましょう。</p>
         <ol>
           <li><strong>葉まで進む。</strong> 根 → 手 L → 応手 L1 → 葉 L1a の順に呼びます。4回とも同じ <code>Evaluate</code> ですが、引数 <code>n</code> は毎回別の節点です。</li>
           <li><strong>葉から1段戻る。</strong> L1a は葉なので <code>return n.Score ?? 0;</code> で 5 を L1 に返します。L1 は <code>Math.Max</code> で 5 を <code>best</code> に覚え、次の子 L1b を呼びます。L1b が 3 を返すと <code>best</code> は 5 のままです。</li>
           <li><strong>親で続きを計算する。</strong> L1 の子をすべて調べたので、<code>return best;</code> で 5 を手 L に返します。手 L は MIN です。次の子 L2 から 9 を受け取り、小さい方の 5 を根に返します。</li>
           <li><strong>根で残りの手を比べる。</strong> 根は手 L の 5 を覚えて手 M、手 R も調べます。戻り値は順に 3 と 7。根の <code>return best;</code> が 7 を <code>Main</code> に返して探索が終わります。</li>
         </ol>
-        <p><a href="../algorithms/minimax.html?course=intro">既定の木で「1ステップ」を押す</a>と、「データ構造のようす」のコールスタックで、今の呼び出しがいちばん上に見えます。
-          L1a が 5 を返した直後、次に呼ばれる葉を予想してから進めてみましょう。</p>
+        <p><a href="../algorithms/minimax.html?course=intro">Min-Max 探索のデモ</a>で、既定の木のまま「1ステップ」を8回押してください。
+          L1a が 5 を返した直後です。「データ構造のようす」でコールスタックのいちばん上を見て、次に呼ばれる葉を予想してから9回目を押しましょう。</p>
       </div>
 
       <div class="cs-syntax">

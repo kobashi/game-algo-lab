@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="再帰呼び出しとコールスタックを、ゲームのコイン集めで1段ずつ体験。迷路探索、ゲーム木、空間探索での止まり方と戻り方を比べます。" />
+  <title>再帰呼び出しと戻り方 — Game Algo Lab</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .guide-section { scroll-margin-top: 7rem; }
+    #trace { max-width: 36rem; margin-inline: auto; }
+    #trace .control-row { gap: .35rem; }
+    #trace .btn { min-width: max-content; padding-inline: .4rem; font-size: .875rem; white-space: nowrap; }
+    #trace .btn:disabled { opacity: .55; cursor: default; }
+    #stack { display: flex; flex-direction: column-reverse; gap: .35rem; min-height: 9rem; padding: 0; list-style: none; }
+    #stack li { display: flex; justify-content: space-between; padding: .4rem .7rem; background: var(--bg-elevated); border-radius: .45rem; }
+    #stack li:last-child { outline: 2px solid var(--accent); color: #acd9ff; }
+    #stack:empty { display: none; }
+    #total { padding: 3.5rem 0; color: var(--success); text-align: center; }
+    #trace-note { min-height: 3.6em; color: var(--text); font-size: .95rem; }
+  </style>
+</head>
+<body class="topic-body">
+  <header class="site-header" id="site-header" data-nav="course" data-active="recursion"></header>
+  <main class="container topic-main guide-main">
+    <div class="page-header page-header-compact">
+      <p class="breadcrumb"><a href="../index.html">ホーム</a> / 共通解説</p>
+      <h1>再帰呼び出しと戻り方</h1>
+      <p class="page-header-lead">
+        迷路で行き止まりに着いたとき、どうして直前の分かれ道から続きを探せるのでしょうか。
+        手がかりは、<strong>呼び出すたびに、どこまで進んだかを覚えておく</strong>ことです。
+      </p>
+      <nav class="guide-toc" aria-label="目次">
+        <ol>
+          <li><a href="#coins">コインを数えて、呼び出しと戻りを体験する</a></li>
+          <li><a href="#maze">迷路で、戻った後の動きを予想する</a></li>
+          <li><a href="#search">ゲーム木と空間探索で、戻った後の仕事を比べる</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="guide-section" id="coins" aria-labelledby="coins-h">
+      <h2 id="coins-h">1. コインは全部で何枚？</h2>
+      <p>塔の3階に3枚、2階に2枚、1階に1枚のコインがあります。
+        <code>Coins(3)</code> は「3階から1階までの合計を数えて」という命令です。
+        3階では、手元の3枚に、<code>Coins(2)</code> が数えた下の階の合計を足せばよいですね。</p>
+      <p>このように関数の中で自分自身を呼ぶことを<strong>再帰呼び出し</strong>といいます。C# で書くと次のようになります。階数 <code>n</code> は1以上とします。</p>
+      <pre class="code-block"><code>static int Coins(int n)
+{
+    if (n == 1) return 1;
+    return n + Coins(n - 1);
+}</code></pre>
+      <p>1階ならすぐに1を返します。これが<strong>終了条件</strong>です。
+        2階以上では、下の階から答えが返るまで足し算を待ちます。呼び出すたびに <code>n</code> が1ずつ減るので、必ず1階に着きます。</p>
+
+      <p>呼び出しごとに、引数 <code>n</code> の値や、どこから再開するかを記録します。
+        この記録を順に積み重ねたものが<strong>コールスタック</strong>です。</p>
+      <figure id="trace" class="guide-figure" hidden>
+        <p>「1ステップ」を押して、いちばん上の呼び出しに注目しましょう。<code>?</code> は下の階から返ってくる合計です。</p>
+        <div class="control-row">
+          <button type="button" class="btn btn-ghost" id="prev">1つ戻る</button>
+          <button type="button" class="btn btn-primary" id="next">1ステップ</button>
+          <button type="button" class="btn btn-ghost" id="reset">最初から</button>
+        </div>
+        <ol id="stack" aria-label="コールスタック（いちばん上が実行中）"></ol>
+        <p id="total" hidden></p>
+        <figcaption id="trace-note" role="status" aria-atomic="true"></figcaption>
+      </figure>
+      <div class="guide-note">
+        <strong>「return」で終わるのは今の1回だけ。</strong>
+        <code>Coins(1)</code> が1を返すと、まず <code>Coins(2)</code> が 2 + 1 を計算して3を返します。
+        それから <code>Coins(3)</code> が 3 + 3 を計算して、合計の6枚を返します。
+      </div>
+    </section>
+
+    <section class="guide-section guide-check" id="maze" aria-labelledby="maze-h">
+      <h2 id="maze-h">2. 迷路ではどこから再開する？</h2>
+      <p><a href="../algorithms/dfs.html">迷路の深さ優先探索（DFS）</a>を開き、初期の迷路で「1ステップ」を5回押してください。
+        スタートから下に進み、分かれ道で右に曲がったところで行き止まりになります。</p>
+      <p>ここでは <code>Search</code> が「このマスからゴールに行けるか」を調べます。コールスタックの上から2段目はどのマスでしょうか。</p>
+      <details>
+        <summary>6回目にどこへ戻る？　7回目はどちらへ進む？</summary>
+        <p>6回目で行き止まりの <code>Search(2,2)</code> が外れ、分かれ道の <code>Search(1,2)</code> に戻ります。
+          右を試したことを覚えているので、7回目は次の方向の下、<code>Search(1,3)</code> へ進みます。</p>
+        <p>C# の実装例では、進める方向が尽きると <code>false</code> を返します。ゴールに着いたときは <code>true</code> を返し、呼び出し元も順に成功を伝えます。</p>
+      </details>
+      <details>
+        <summary>行き止まりでなく、同じ場所をぐるぐる回れる迷路なら？</summary>
+        <p>この探索では、調べたマスに訪問済みの印を付けます。同じマスの探索を繰り返さないので、限られたマスを調べ終えれば探索も終わります。</p>
+      </details>
+    </section>
+
+    <section class="guide-section" id="search" aria-labelledby="search-h">
+      <h2 id="search-h">3. 戻った後の仕事を比べよう</h2>
+      <p>コインの例では足し算をしました。次の探索では、呼び出し元が何をするかを比べてみましょう。</p>
+      <ul>
+        <li><a href="../algorithms/minimax.html?course=intro">Min-Max 探索</a>では、子が返した点数を、今までの最高点や最低点と比べます。
+          <a href="cs-minimax.html#recursion">C# の Evaluate を1行ずつ追う</a></li>
+        <li><a href="../algorithms/alpha-beta.html?course=intro">α-β 法</a>では、次の子を調べても親の選択が変わらないと分かれば、そこで打ち切ります。</li>
+        <li><a href="../algorithms/and-or.html">AND-OR 探索</a>では、OR なら成功が1つ、AND なら失敗が1つ見つかると、その時点で答えを返せます。</li>
+        <li><a href="../algorithms/tic-tac-toe.html?course=intro">三目並べ</a>と<a href="../algorithms/othello-4x4.html">4×4 オセロ</a>では、相手の視点の点数にマイナスを付け、自分の視点に戻します。</li>
+        <li><a href="../algorithms/nim.html">ニム</a>では、石を取った後に相手が負けると分かれば、自分には勝てる手があります。
+          <a href="../algorithms/chopsticks.html">割り箸</a>では同じ局面に戻れるので、比較用の先読みでは残りの深さを決めて止めます。</li>
+        <li><a href="../algorithms/quadtree.html">四分木</a>と<a href="../algorithms/bvh-overview.html">BVH</a>の範囲検索では、見つけたものを共通の一覧に追加します。親に戻ると次の領域を調べます。数値を返さなくても再帰は使えます。</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="site-footer" id="site-footer" data-note="共通解説 · 再帰呼び出し"></footer>
+  <script type="module" src="../js/courses/guide.js"></script>
+  <script type="module" src="../js/courses/recursion.js"></script>
+</body>
+</html>

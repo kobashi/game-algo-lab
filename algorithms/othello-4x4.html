@@ -115,6 +115,11 @@
       <div class="code-toolbar">
         <p class="code-meta">ファイル: <code>samples/Othello4x4Example.cs</code></p>
       </div>
+      <p class="code-note">
+        自分だけが打てないとき、<code>Solve</code> は盤面を変えずに手番を相手に渡し、戻ってきた点数の符号を反転します。
+        両者とも打てなければ、そこで終局です。
+        <a href="../courses/guide-recursion.html">再帰呼び出しと戻り方</a>
+      </p>
       <pre class="code-block" id="csharp-sample"><code>// 読み込み中…</code></pre>
       <p class="code-note">
         合法手判定・反転、negamax 形の <code>Solve</code>、境界フラグ付き転置表、
