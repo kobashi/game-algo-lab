@@ -475,7 +475,7 @@ export const TOPIC_META = {
   "and-or": { maturity: "revised", revisions: 1, updated: "2026-07-19" },
 
   minimax: { maturity: "revised", revisions: 11, updated: "2026-12-21" },
-  "alpha-beta": { maturity: "revised", revisions: 8, updated: "2026-11-30" },
+  "alpha-beta": { maturity: "revised", revisions: 9, updated: "2026-12-21" },
   "monte-carlo": { maturity: "revised", revisions: 1, updated: "2026-07-19" },
   "multi-armed-bandit": {
     maturity: "revised",
