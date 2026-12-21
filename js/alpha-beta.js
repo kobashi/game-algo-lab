@@ -48,14 +48,18 @@ let value = {};
 let bestChild = {};
 /** @type {Set<string>} */
 let active = new Set();
-/** @type {Set<string>} 刈られた節点 */
-let pruned = new Set();
+/** @typedef {'alpha'|'beta'} CutKind */
+const cutSymbol = /** @type {const} */ ({ alpha: "α", beta: "β" });
+/** @type {Map<string, CutKind>} 省略した部分木の全節点 → カットの種類 */
+const pruned = new Map();
 /** @type {Set<string>} */
 let proofEdges = new Set();
 /** 評価した葉の数 */
 let leavesVisited = 0;
-/** @type {string[]} 実際に枝を省略した箇所 */
-let cuts = [];
+/** @type {Map<string, {type: CutKind, skipped: string[], test: string}>} 判定した節点 → カットの記録 */
+const cutAt = new Map();
+/** @type {string[]} 結果パネルに表示する説明（発生順） */
+const cuts = [];
 
 /**
  * @type {{
@@ -66,7 +70,7 @@ let cuts = [];
  *   bestId: string|null,
  *   alpha: number,
  *   beta: number,
- *   cut?: 'alpha'|'beta'|null
+ *   cut?: 'α'|'β'|null
  * }[]}
  */
 let callStack = [];
@@ -111,11 +115,12 @@ function resetState() {
   finished = false;
   stepCount = 0;
   leavesVisited = 0;
-  cuts = [];
+  cutAt.clear();
+  cuts.length = 0;
   value = {};
   bestChild = {};
   active = new Set();
-  pruned = new Set();
+  pruned.clear();
   proofEdges = new Set();
   for (const id of Object.keys(nodes)) {
     value[id] = null;
@@ -207,6 +212,8 @@ function nodeClass(id) {
   if (active.has(id)) parts.push("is-active");
   if (value[id] !== null) parts.push("is-valued");
   if (pruned.has(id)) parts.push("is-pruned");
+  const cut = pruned.get(id) ?? cutAt.get(id)?.type;
+  if (cut) parts.push(`cut-${cut}`);
   return parts.join(" ");
 }
 
@@ -223,9 +230,9 @@ function draw() {
       if (!a || !b) continue;
       const edgeKey = `${n.id}->${cid}`;
       const isProof = proofEdges.has(edgeKey);
-      const isPrunedEdge = pruned.has(cid);
+      const cut = pruned.get(cid);
       edges.push(
-        `<line class="andor-edge${isProof ? " is-proof" : ""}${isPrunedEdge ? " is-pruned-edge" : ""}" x1="${a.x}" y1="${a.y + NODE_H / 2 - 4}" x2="${b.x}" y2="${b.y - NODE_H / 2 + 4}" />`
+        `<line class="andor-edge${isProof ? " is-proof" : ""}${cut ? ` is-pruned-edge cut-${cut}` : ""}" x1="${a.x}" y1="${a.y + NODE_H / 2 - 4}" x2="${b.x}" y2="${b.y - NODE_H / 2 + 4}" />`
       );
     }
   }
@@ -237,7 +244,10 @@ function draw() {
     const y = p.y - NODE_H / 2;
     const rx = n.kind === "max" ? 16 : n.kind === "min" ? 8 : 6;
     let badge = kindLabel(n.kind);
-    if (pruned.has(n.id)) badge = "刈";
+    const decision = cutAt.get(n.id);
+    const skippedBy = pruned.get(n.id);
+    if (decision) badge += ` · ${cutSymbol[decision.type]}カット`;
+    if (skippedBy) badge = `${cutSymbol[skippedBy]}カットで省略`;
     let scoreText = "";
     if (n.kind === "leaf") {
       scoreText = pruned.has(n.id) ? `(${n.score})` : String(n.score);
@@ -258,6 +268,14 @@ function draw() {
   }
 
   svg.innerHTML = `<g class="andor-edges">${edges.join("")}</g><g class="andor-nodes">${nodeEls.join("")}</g>`;
+  for (const type of ["alpha", "beta"]) {
+    const rows = [];
+    for (const [id, cut] of cutAt) {
+      if (cut.type !== type) continue;
+      rows.push(`${nodes[id].label}（${cut.test}）→ ${cut.skipped.map((cid) => nodes[cid].label).join("、")} を省略`);
+    }
+    document.getElementById(`ab-${type}-cuts`).textContent = rows.join(" ／ ") || (finished ? "なし" : "まだなし");
+  }
 }
 
 function updateDs() {
@@ -276,7 +294,7 @@ function updateDs() {
     .filter((id) => value[id] !== null)
     .map((id) => `${nodes[id].label}: ${value[id]}`);
 
-  const prunedList = [...pruned].map((id) => nodes[id].label);
+  const prunedList = [...pruned].map(([id, type]) => `${cutSymbol[type]}カット · ${nodes[id].label}`);
 
   setPanel(
     dsPanels,
@@ -310,10 +328,10 @@ function markProof(id) {
   }
 }
 
-function markSubtreePruned(id) {
-  pruned.add(id);
+function markSubtreePruned(id, type) {
+  pruned.set(id, type);
   for (const cid of nodes[id].children) {
-    markSubtreePruned(cid);
+    markSubtreePruned(cid, type);
   }
 }
 
@@ -370,16 +388,18 @@ function absorbChild(frame, n) {
   const bound = isMax ? frame.beta : frame.alpha;
   const canCut = isMax ? frame.best >= bound : frame.best <= bound;
   if (canCut && frame.childIndex < n.children.length) {
-    frame.cut = isMax ? "beta" : "alpha";
+    const type = isMax ? "beta" : "alpha";
+    frame.cut = cutSymbol[type];
     value[frame.id] = frame.best;
     bestChild[frame.id] = frame.bestId;
     frame.phase = "done";
     const skipped = n.children.slice(frame.childIndex);
-    skipped.forEach(markSubtreePruned);
-    const symbol = isMax ? "β" : "α";
+    skipped.forEach((id) => markSubtreePruned(id, type));
+    const symbol = frame.cut;
     const comparison = isMax ? "≥" : "≤";
     const detail = `${symbol} カット · ${n.label} で ${frame.best} ${comparison} ${symbol}=${fmtBound(bound)}。省略した枝は ${skipped.map((id) => nodes[id].label).join("、")}。`;
     cuts.push(detail);
+    cutAt.set(frame.id, { type, skipped, test: `${frame.best} ${comparison} ${fmtBound(bound)}` });
     setStatus(detail);
     return true;
   }

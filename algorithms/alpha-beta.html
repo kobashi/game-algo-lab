@@ -40,10 +40,19 @@
       <div class="demo-game-group">
         <div class="demo-board">
           <div class="canvas-panel tree-panel">
-            <div id="tree-viewport" class="tree-viewport" aria-label="α-β ゲーム木">
-              <svg id="tree-svg" class="andor-svg mm-svg" role="img" aria-labelledby="tree-title">
-                <title id="tree-title">α-β ゲーム木</title>
-              </svg>
+            <label class="ab-zoom"><input type="checkbox" aria-controls="tree-viewport" />木を拡大して横にスクロール</label>
+            <div id="tree-viewport" class="tree-viewport ab-tree" aria-label="α-β ゲーム木">
+              <svg id="tree-svg" class="andor-svg mm-svg" role="img" aria-label="α-β ゲーム木" aria-describedby="ab-cuts"></svg>
+            </div>
+            <div class="ab-cuts" id="ab-cuts">
+              <div class="cut-alpha">
+                <strong>αカット</strong>　MIN で v ≤ α
+                <div id="ab-alpha-cuts">まだなし</div>
+              </div>
+              <div class="cut-beta">
+                <strong>βカット</strong>　MAX で v ≥ β
+                <div id="ab-beta-cuts">まだなし</div>
+              </div>
             </div>
             <div class="legend">
               <span><i class="swatch swatch-or"></i>MAX</span>
@@ -51,7 +60,7 @@
               <span><i class="swatch swatch-leaf-t"></i>葉</span>
               <span><i class="swatch swatch-frontier"></i>評価中</span>
               <span><i class="swatch swatch-path"></i>最善枝</span>
-              <span><i class="swatch swatch-pruned"></i>刈られた</span>
+              <span>α・βの実線枠でカットを決定 → 同じ色の点線は調べなかった枝と節点</span>
             </div>
           </div>
         </div>
