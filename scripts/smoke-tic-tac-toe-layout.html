@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>三目並べのレイアウトテスト</title>
+<pre id="log"></pre>
+<iframe title="三目並べ" height="700" style="border:0"></iframe>
+<script type="module">
+  // リポジトリ直下で HTTP サーバーを起動し、/scripts/smoke-tic-tac-toe-layout.html を開く。
+  const frame = document.querySelector("iframe");
+  const log = document.querySelector("#log");
+  const find = selector => frame.contentDocument.querySelector(selector);
+  const rect = selector => find(selector).getBoundingClientRect();
+  const click = selector => find(selector).click();
+  function check(ok, message) {
+    if (!ok) throw new Error(message);
+  }
+  function checkLayout(wide) {
+    const board = rect(".demo-board");
+    const controls = rect(".demo-controls");
+    const group = rect(".demo-game-group");
+    const ds = rect(".ds-section-workspace");
+    const sym = rect("#sym-details");
+    check(wide ? board.right <= controls.left && board.top === controls.top
+               : board.bottom <= controls.top, "盤面と操作欄の配置");
+    check(group.bottom <= sym.top && sym.bottom <= ds.top, "探索履歴との重なり");
+    check(find("html").scrollWidth <= find("html").clientWidth, "画面幅を超えている");
+  }
+  async function test(width) {
+    frame.width = width;
+    const loaded = new Promise(resolve => { frame.onload = resolve; });
+    frame.src = "../algorithms/tic-tac-toe.html?course=intro";
+    await loaded;
+    const wide = width >= 768;
+    checkLayout(wide);
+    const start = rect("#btn-step");
+    for (let i = 0; i < 9; i++) click("#btn-step");
+    check(find(".call-frame"), "コールスタックが表示されない");
+    check(rect("#btn-step").top === start.top, "探索開始後にボタンが移動");
+    // 共通の固定表示が効いていると、ここで履歴が操作欄に重なる。
+    frame.contentWindow.scrollBy({ top: rect(".demo-game-group").top + 300, behavior: "instant" });
+    checkLayout(wide);
+    click("#btn-reset");
+    click("#btn-compare");
+    click("#sym-details summary");
+    check(find(".ttt-compare-table"), "比較表が表示されない");
+    const table = rect("#result-compare");
+    check(rect(".demo-game-group").bottom <= table.top && table.bottom <= rect("#sym-details").top, "比較表との重なり");
+    checkLayout(wide);
+  }
+  for (const width of [1280, 768, 767, 390]) {
+    try {
+      await test(width);
+      log.textContent += width + "px PASS\n";
+    } catch (error) {
+      log.textContent += width + "px FAIL " + error.message + "\n";
+    }
+  }
+  log.dataset.done = "true";
+</script>
+</html>
