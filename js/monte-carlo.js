@@ -167,6 +167,7 @@ function draw() {
   const edges = [];
   const nodeEls = [];
   const pe = pathEdgeSet();
+  const preview = visitCount[rootId] === 0;
   const maxV = Math.max(1, ...Object.values(visitCount));
 
   for (const n of Object.values(nodes)) {
@@ -191,7 +192,7 @@ function draw() {
     const badge = kindLabel(n.kind);
     const vc = visitCount[n.id] || 0;
     const scoreText = n.kind === "leaf"
-      ? (vc > 0 ? String(n.score ?? 0) : "？")
+      ? (preview || vc > 0 ? String(n.score ?? 0) : "？")
       : (vc > 0 ? `通${vc}` : "—");
     const heat = vc / maxV;
     const heatAttr =

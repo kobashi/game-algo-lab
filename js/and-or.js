@@ -121,14 +121,21 @@ function relayout() {
 }
 
 // ----- 描画 -----
+function leafDisplayValue(id) {
+  return stepCount === 0 ? nodes[id].value : result[id];
+}
+
 function nodeClass(id) {
   const n = nodes[id];
   const parts = ["andor-node", `kind-${n.kind}`];
   if (active.has(id)) parts.push("is-active");
   if (result[id] === true) parts.push("is-true");
   if (result[id] === false) parts.push("is-false");
-  if (n.kind === "leaf" && result[id] === true) parts.push("leaf-true");
-  if (n.kind === "leaf" && result[id] === false) parts.push("leaf-false");
+  if (n.kind === "leaf") {
+    const shown = leafDisplayValue(id);
+    if (shown === true) parts.push("leaf-true");
+    if (shown === false) parts.push("leaf-false");
+  }
   return parts.join(" ");
 }
 
@@ -159,7 +166,8 @@ function draw() {
     const rx = n.kind === "and" ? 8 : n.kind === "or" ? 16 : 6;
     let badge = kindLabel(n.kind);
     if (n.kind === "leaf") {
-      badge = result[n.id] === null ? "？" : result[n.id] ? "真" : "偽";
+      const shown = leafDisplayValue(n.id);
+      badge = shown === null ? "？" : shown ? "真" : "偽";
     }
     let resMark = "";
     if (result[n.id] === true) resMark = " ✓";

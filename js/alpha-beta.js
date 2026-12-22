@@ -341,7 +341,7 @@ function draw() {
     if (skippedBy) badge = `${cutSymbol[skippedBy]}カットで省略`;
     let scoreText = "";
     if (n.kind === "leaf") {
-      scoreText = String(value[n.id] ?? "？");
+      scoreText = stepCount === 0 ? String(n.score ?? 0) : String(value[n.id] ?? "？");
     } else if (value[n.id] !== null) {
       scoreText = returnedText(n.id);
     } else {
