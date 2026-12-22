@@ -3795,6 +3795,84 @@ details.ds-block:not([open]) > .ds-title::before {
 }
 
 /* ===== 三目並べ ===== */
+/* 共通の横長用グリッドと固定表示は使わず、伸びる探索履歴は操作欄の下に置く。 */
+.demo-workspace.ttt-workspace {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.ttt-workspace .demo-game-group {
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.ttt-workspace .ttt-actions,
+.ttt-workspace .ttt-mc-field,
+.ttt-workspace .ttt-speed {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ttt-workspace .ttt-speed {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 18rem;
+  margin: 0;
+}
+
+.ttt-workspace .range-fine-hint {
+  order: 1;
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.ttt-workspace .ttt-speed input {
+  flex: 1;
+  min-width: 5rem;
+}
+
+.ttt-workspace .status-log {
+  min-height: 4.5em;
+  overflow-wrap: anywhere;
+}
+
+.ttt-workspace .result-compare {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+
+.ttt-workspace .ds-section-workspace {
+  margin: 0;
+  padding: 0.75rem;
+}
+
+.ttt-workspace .ds-panels {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ttt-workspace .ds-panels > .ds-block {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ttt-workspace .ds-panels > .ds-block:last-child {
+  grid-column: auto;
+}
+
+@media (min-width: 48rem) {
+  .ttt-workspace .demo-game-group {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .ttt-workspace .ds-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* 盤ゲーム（tic-tac-toe / othello-4x4 / chopsticks / mcts / nim）のプリセット行: 選択肢の名前が長く、
    ボタンも並ぶので、狭い画面では折り返して選択欄を縮める
    （.controls-group .control-row は全ページ共通で nowrap のため、この行だけ上書き） */

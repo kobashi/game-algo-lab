@@ -37,7 +37,7 @@
       </div>
     </details>
 
-    <div class="demo-workspace">
+    <div class="demo-workspace ttt-workspace">
       <div class="demo-game-group">
         <div class="demo-board">
           <div class="canvas-panel ttt-panel">
@@ -79,24 +79,32 @@
               <label class="controls-label"><input type="checkbox" id="toggle-ab" /> α-β 枝刈り</label>
               <label class="controls-label"><input type="checkbox" id="toggle-memo" /> メモ化（<span class="term" data-term="transposition-table">転置表</span>）</label>
               <label class="controls-label"><input type="checkbox" id="toggle-sym" /> <span class="term" data-term="symmetry">対称性除去</span></label>
-              <button type="button" id="btn-analyze" class="btn btn-primary">解析</button>
-              <button type="button" id="btn-compare" class="btn btn-ghost">8構成を比較</button>
+              <div class="ttt-actions">
+                <button type="button" id="btn-analyze" class="btn btn-primary">解析</button>
+                <button type="button" id="btn-compare" class="btn btn-ghost">8構成を比較</button>
+              </div>
             </div>
 
             <div class="controls-group-paint mc-params ttt-toggle-row">
-              <label class="controls-label" for="mc-n"><span class="term" data-term="monte-carlo">MC</span> 試行 N</label>
-              <input type="number" id="mc-n" class="mc-num" min="10" max="10000" value="100" step="1" inputmode="numeric" />
-              <label class="controls-label" for="mc-seed">MC シード</label>
-              <input type="number" id="mc-seed" class="mc-num" min="1" max="99999" value="7" step="1" inputmode="numeric" />
+              <div class="ttt-mc-field">
+                <label class="controls-label" for="mc-n"><span class="term" data-term="monte-carlo">MC</span> 試行 N</label>
+                <input type="number" id="mc-n" class="mc-num" min="10" max="10000" value="100" step="1" inputmode="numeric" />
+              </div>
+              <div class="ttt-mc-field">
+                <label class="controls-label" for="mc-seed">MC シード</label>
+                <input type="number" id="mc-seed" class="mc-num" min="1" max="99999" value="7" step="1" inputmode="numeric" />
+              </div>
               <button type="button" id="btn-mc-run" class="btn btn-ghost">MC 実行</button>
             </div>
 
             <div class="controls-group-paint mc-params ttt-toggle-row">
-              <span class="controls-label">探索1ステップ</span>
+              <span class="controls-label">探索</span>
               <button type="button" id="btn-step" class="btn btn-ghost">1ステップ</button>
               <button type="button" id="btn-play" class="btn btn-primary">探索再生</button>
-              <label class="controls-label" for="speed">速度</label>
-              <input type="range" id="speed" min="20" max="400" value="200" step="20" />
+              <div class="control-row ttt-speed">
+                <label class="controls-label" for="speed">速度</label>
+                <input type="range" id="speed" min="20" max="400" value="200" step="20" />
+              </div>
             </div>
 
             <div class="controls-group-paint mc-params ttt-toggle-row url-share-row">
@@ -106,10 +114,10 @@
           </div>
 
           <div id="status" class="status-log" role="status">準備完了</div>
-          <div id="result-compare" class="result-compare" hidden></div>
         </aside>
       </div>
 
+      <div id="result-compare" class="result-compare" hidden></div>
       <details id="sym-details" class="lesson-details ttt-sym-details">
         <summary>8対称パネル（現局面の回転・鏡映と代表値）</summary>
         <div id="sym-panel" class="ttt-sym-panel" aria-label="8対称のミニ盤面一覧"></div>

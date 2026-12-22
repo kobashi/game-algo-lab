@@ -485,7 +485,7 @@ export const TOPIC_META = {
   bandit: { maturity: "revised", revisions: 1, updated: "2026-07-19" },
   collision: { maturity: "revised", revisions: 2, updated: "2026-07-17" },
   fsm: { maturity: "revised", revisions: 8, updated: "2026-11-27" },
-  "tic-tac-toe": { maturity: "revised", revisions: 7, updated: "2026-12-12" },
+  "tic-tac-toe": { maturity: "revised", revisions: 8, updated: "2026-12-22" },
   mcts: { maturity: "oneshot", revisions: 0, updated: "2026-07-21" },
   nim: { maturity: "oneshot", revisions: 0, updated: "2026-07-19" },
   chopsticks: { maturity: "revised", revisions: 1, updated: "2026-07-19" },
