@@ -17,8 +17,13 @@
     if (!ok) throw new Error(message);
   }
   function finish() {
-    for (let i = 0; i < 120 && el("result-compare").hidden; i++) step();
+    let steps = 0;
+    while (steps < 120 && el("result-compare").hidden) {
+      step();
+      steps++;
+    }
     check(!el("result-compare").hidden, "探索が終了しない");
+    return steps;
   }
   async function test(topic) {
     const logic = topic === "and-or";
@@ -27,13 +32,21 @@
     const loaded = new Promise(resolve => { frame.onload = resolve; });
     frame.src = "../algorithms/" + topic + ".html";
     await loaded;
-    check(unknown().length === count, "初期表示");
-    check(!el("tree-svg").querySelector(".leaf-true, .leaf-false"), "評価前の真偽の色");
+    function checkPreview(label) {
+      const expected = logic ? "偽,真,真,真,偽,真" : "5,3,7,9,4,2,1,3,6,8,7,4";
+      check(leaves().map(text).join(",") === expected, label + "の葉の値");
+      check(!el("tree-svg").querySelector(".is-valued, .is-true, .is-false, .is-visited-mc, .is-pruned"), label + "で評価済み扱い");
+      if (logic) {
+        check(leaves().every(node => node.matches(text(node) === "真" ? ".leaf-true" : ".leaf-false")), label + "の色");
+      }
+    }
+    checkPreview("初期表示");
     const editor = frame.contentDocument.querySelector(".mm-leaves-input")?.closest("details");
     if (editor) editor.open = true;
     for (let i = 0; i < (random ? 3 : 6); i++) {
       step();
       check(unknown().length === count, "評価前に値が見える");
+      check(!el("tree-svg").querySelector(".leaf-true, .leaf-false"), "探索中に真偽が色で分かる");
     }
     check(!editor?.open, "開始時に編集欄が閉じない");
     step();
@@ -57,13 +70,35 @@
           check(unknown().length === 0, "全葉の評価");
           el("mm-depth").value = "2";
           el("mm-depth").dispatchEvent(new Event("change"));
-          finish();
+          const steps = finish();
           check(unknown().length === 12, "深さ制限");
+          // 最後の1ステップだけ自動再生し、次の周回まで確認する。
+          el("btn-reset").click();
+          el("loop").checked = true;
+          for (let i = 1; i < steps; i++) step();
+          el("btn-play").click();
+          check(!el("result-compare").hidden, "周回の終了");
+          for (let i = 0; i < 40 && !el("result-compare").hidden; i++) {
+            await new Promise(resolve => setTimeout(resolve, 50));
+          }
+          check(el("result-compare").hidden && unknown().length === 12, "繰り返しの再開");
+          el("btn-play").click();
+          el("loop").checked = false;
         }
       }
     }
+    if (!random) {
+      step();
+      check(unknown().length === count, "完了後の再実行");
+    }
     el("btn-reset").click();
-    check(unknown().length === count, "リセット");
+    checkPreview("リセット");
+    el("btn-play").click();
+    el("btn-play").click();
+    // モンテカルロ法の自動再生は最初の1試行を即座に終える。
+    check(unknown().length === (random ? count - 1 : count), "再生と一時停止");
+    el("btn-reset").click();
+    checkPreview("再生後のリセット");
   }
   for (const topic of ["minimax", "alpha-beta", "and-or", "monte-carlo"]) {
     try {

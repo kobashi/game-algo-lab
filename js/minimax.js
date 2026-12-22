@@ -217,8 +217,7 @@ function kindLabel(kind) {
   return "葉";
 }
 
-function resetState() {
-  stopAuto();
+function resetSearch() {
   finished = false;
   stepCount = 0;
   value = {};
@@ -241,6 +240,11 @@ function resetState() {
     },
   ];
   resultPanel.hide();
+}
+
+function resetState() {
+  stopAuto();
+  resetSearch();
   const limit = maxDepthLimit();
   const evalMode = readEvalMode();
   const depthNote =
@@ -334,7 +338,7 @@ function draw() {
     let badge = kindLabel(n.kind);
     let scoreText = "";
     if (n.kind === "leaf") {
-      scoreText = String(value[n.id] ?? "？");
+      scoreText = stepCount === 0 ? String(n.score ?? 0) : String(value[n.id] ?? "？");
     } else if (cutOff.has(n.id) && value[n.id] !== null) {
       scoreText = `打切 ${value[n.id]}`;
     } else if (value[n.id] !== null) {
@@ -434,7 +438,6 @@ function isDefaultAssignment() {
 
 function finishRoot() {
   finished = true;
-  stopAuto();
   markProof(rootId);
   draw();
   const v = value[rootId];
@@ -622,12 +625,9 @@ const playback = createPlayback({
   btnPlay: /** @type {HTMLButtonElement | null} */ (btnPlay),
   speedEl: /** @type {HTMLInputElement | null} */ (speedEl),
   onTick: () => {
-    const cont = stepOnce();
-    if (!cont && loopEl?.checked) {
-      resetState();
-      return true;
-    }
-    return cont;
+    // 繰り返しの境目では全葉を見せる準備画面に戻さない。
+    if (finished) resetSearch();
+    return stepOnce() || !!loopEl?.checked;
   },
   defaultDelayMs: 200,
   delayFromSpeed: delayFromSpeedScale(200),
@@ -647,14 +647,10 @@ function restartSearch() {
   return warning;
 }
 
-btnPlay?.addEventListener("click", () => {
-  playback.toggle(() => {
-    if (finished) resetState();
-  });
-});
+btnPlay?.addEventListener("click", () => playback.toggle());
 btnStep?.addEventListener("click", () => {
   playback.stop();
-  if (finished) resetState();
+  if (finished) resetSearch();
   stepOnce();
 });
 btnReset?.addEventListener("click", () => {

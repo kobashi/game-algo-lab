@@ -472,11 +472,11 @@ export const TOPIC_META = {
     revisions: 0,
     updated: "2026-07-29",
   },
-  "and-or": { maturity: "revised", revisions: 2, updated: "2026-12-22" },
+  "and-or": { maturity: "revised", revisions: 3, updated: "2026-12-22" },
 
-  minimax: { maturity: "revised", revisions: 12, updated: "2026-12-22" },
-  "alpha-beta": { maturity: "revised", revisions: 12, updated: "2026-12-22" },
-  "monte-carlo": { maturity: "revised", revisions: 2, updated: "2026-12-22" },
+  minimax: { maturity: "revised", revisions: 13, updated: "2026-12-22" },
+  "alpha-beta": { maturity: "revised", revisions: 13, updated: "2026-12-22" },
+  "monte-carlo": { maturity: "revised", revisions: 3, updated: "2026-12-22" },
   "multi-armed-bandit": {
     maturity: "revised",
     revisions: 1,
