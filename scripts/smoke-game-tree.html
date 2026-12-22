@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>ゲーム木の葉の表示テスト</title>
+<pre id="log"></pre>
+<iframe title="テスト対象" style="width:100%;height:65vh"></iframe>
+<script type="module">
+  // リポジトリ直下で HTTP サーバーを起動し、/scripts/smoke-game-tree.html を開く。
+  const frame = document.querySelector("iframe");
+  const log = document.querySelector("#log");
+  const el = id => frame.contentDocument.getElementById(id);
+  const leaves = () => [...el("tree-svg").querySelectorAll(".kind-leaf")];
+  const text = node => (node.querySelector(".mm-score") ?? node.querySelector(".andor-kind")).textContent;
+  const unknown = () => leaves().filter(node => text(node) === "？");
+  const step = () => el("btn-step").click();
+  function check(ok, message) {
+    if (!ok) throw new Error(message);
+  }
+  function finish() {
+    for (let i = 0; i < 120 && el("result-compare").hidden; i++) step();
+    check(!el("result-compare").hidden, "探索が終了しない");
+  }
+  async function test(topic) {
+    const logic = topic === "and-or";
+    const random = topic === "monte-carlo";
+    const count = logic ? 6 : 12;
+    const loaded = new Promise(resolve => { frame.onload = resolve; });
+    frame.src = "../algorithms/" + topic + ".html";
+    await loaded;
+    check(unknown().length === count, "初期表示");
+    check(!el("tree-svg").querySelector(".leaf-true, .leaf-false"), "評価前の真偽の色");
+    const editor = frame.contentDocument.querySelector(".mm-leaves-input")?.closest("details");
+    if (editor) editor.open = true;
+    for (let i = 0; i < (random ? 3 : 6); i++) {
+      step();
+      check(unknown().length === count, "評価前に値が見える");
+    }
+    check(!editor?.open, "開始時に編集欄が閉じない");
+    step();
+    check(unknown().length === count - 1, "最初の葉の評価");
+    if (random) {
+      const first = leaves().find(node => text(node) !== "？");
+      step();
+      check(unknown().length === 11 && text(el("tree-svg").querySelector('[data-id="' + first.dataset.id + '"]')) === text(first), "試行間の値の保持");
+    } else {
+      check(text(leaves()[0]) === (logic ? "偽" : "5"), "最初の評価値");
+      finish();
+      if (logic) {
+        check(leaves().map(text).join("") === "偽真真？？？", "短絡後の葉");
+        check(unknown().every(node => !node.matches(".leaf-true, .leaf-false")), "未評価の葉の色");
+      } else {
+        check(text(el("tree-svg").querySelector('[data-id="root"]')) === "v=7", "根の値");
+        if (topic === "alpha-beta") {
+          check(unknown().map(node => node.dataset.id).join(",") === "L2b,M2a,M2b", "枝刈りした葉");
+          check(leaves().every(node => node.matches(".is-pruned") === (text(node) === "？")), "枝刈りと未評価の対応");
+        } else {
+          check(unknown().length === 0, "全葉の評価");
+          el("mm-depth").value = "2";
+          el("mm-depth").dispatchEvent(new Event("change"));
+          finish();
+          check(unknown().length === 12, "深さ制限");
+        }
+      }
+    }
+    el("btn-reset").click();
+    check(unknown().length === count, "リセット");
+  }
+  for (const topic of ["minimax", "alpha-beta", "and-or", "monte-carlo"]) {
+    try {
+      await test(topic);
+      log.textContent += topic + " PASS\n";
+    } catch (error) {
+      log.textContent += topic + " FAIL " + error.message + "\n";
+    }
+  }
+  log.dataset.done = "true";
+</script>
+</html>

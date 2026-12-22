@@ -1,10 +1,12 @@
 # Game Algo Lab — セッション引き継ぎ
 
-最終更新: 2026-12-21（ready **112** · Release **v0.20.0**）  
+最終更新: 2026-12-22（ready **112** · Release **v0.20.0**）
 
 パス: `~/Project`（`/Users/nagoyabunridaigakujouhoumediagakuka/Project`）  
 Pages: https://kobashi.github.io/game-algo-lab/  
 Release: https://github.com/kobashi/game-algo-lab/releases/tag/v0.20.0
+
+**2026-12-22 ゲーム木で調べた葉だけ値を示す（Codex、Grok 確認待ち）** — Min-Max、αβ法、AND-OR、モンテカルロ法の葉を「？」から始め、評価したときにだけ点数や真偽を表示する。既定のαβ法では L2b・M2a・M2b が最後まで「？」のまま。Min-Max とαβ法の設定値は「葉の評価値を確認・変更」で開ける。探索開始時に欄を閉じる。標準スモークと、ローカル HTTP サーバーで開く [ゲーム木の表示テスト](scripts/smoke-game-tree.html) を実施。Chrome の幅 390 と 1280 で操作を確認。公開・リリースは未実施。
 
 **2026-12-21 PR #30 受け入れ（Grok 実装、Codex 検証・補修）** — #31〜#34 反映後の main に合わせて競合を解消。課題13の全12交換と課題14の盤面復元・提出票を確認した。終局後の着手と同点の葉の元位置を検査する回帰テストを追加。alpha-beta は修正10→11、tic-tac-toe は修正6→7。新規リリースなし。[確認結果](docs/reviews/2026-12-12-intro-alpha-beta-tic-tac-toe.md)
 

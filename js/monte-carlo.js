@@ -190,8 +190,9 @@ function draw() {
     const rx = n.kind === "max" ? 16 : n.kind === "min" ? 8 : 6;
     const badge = kindLabel(n.kind);
     const vc = visitCount[n.id] || 0;
-    let scoreText =
-      n.kind === "leaf" ? String(n.score) : vc ? `通${vc}` : "—";
+    const scoreText = n.kind === "leaf"
+      ? (vc > 0 ? String(n.score ?? 0) : "？")
+      : (vc > 0 ? `通${vc}` : "—");
     const heat = vc / maxV;
     const heatAttr =
       vc > 0
@@ -281,7 +282,7 @@ function finishBatch() {
     </ul>
     <p class="result-verdict">
       乱択プレイアウトの平均は「みんながランダムに指したときの期待スコア」に近づきます。
-      相手も自分も最善を取る Min-Max（この木では 4）とは一致しません。
+      相手も自分も最善を取る Min-Max（この木では ${MINIMAX_ROOT}）とは一致しません。
     </p>
     <p class="result-note">
       より賢い「どの枝を多くサンプルするか」は次の<strong>多腕バンディット</strong>や MCTS の話です。

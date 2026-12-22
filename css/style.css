@@ -5857,6 +5857,13 @@ details.ds-block:not([open]) > .ds-title::before {
   margin-top: 0.35rem;
 }
 
+.mm-params > summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.35rem 0;
+}
+
 .mm-leaves-input,
 .mm-depth-select {
   display: block;

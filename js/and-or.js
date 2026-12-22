@@ -127,8 +127,8 @@ function nodeClass(id) {
   if (active.has(id)) parts.push("is-active");
   if (result[id] === true) parts.push("is-true");
   if (result[id] === false) parts.push("is-false");
-  if (n.kind === "leaf" && n.value === true) parts.push("leaf-true");
-  if (n.kind === "leaf" && n.value === false) parts.push("leaf-false");
+  if (n.kind === "leaf" && result[id] === true) parts.push("leaf-true");
+  if (n.kind === "leaf" && result[id] === false) parts.push("leaf-false");
   return parts.join(" ");
 }
 
@@ -158,7 +158,9 @@ function draw() {
     const y = p.y - NODE_H / 2;
     const rx = n.kind === "and" ? 8 : n.kind === "or" ? 16 : 6;
     let badge = kindLabel(n.kind);
-    if (n.kind === "leaf") badge = n.value ? "真" : "偽";
+    if (n.kind === "leaf") {
+      badge = result[n.id] === null ? "？" : result[n.id] ? "真" : "偽";
+    }
     let resMark = "";
     if (result[n.id] === true) resMark = " ✓";
     if (result[n.id] === false) resMark = " ✗";
