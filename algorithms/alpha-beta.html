@@ -31,7 +31,7 @@
           <li><strong><span class="term" data-term="beta">β</span></strong>: MIN が確保した上限（これ以上は相手が許さない）</li>
           <li><strong><span class="term" data-term="beta-cut">β カット</span></strong>: MAX で v ≥ β → 親の MIN がこの枝を選ばないので残り不要</li>
           <li><strong><span class="term" data-term="alpha-cut">α カット</span></strong>: MIN で v ≤ α → 親の MAX がこの枝を選ばないので残り不要</li>
-          <li>初期木では手 L の葉「L2b=9」が β カットで、手 M の応手 M2（葉2枚）が α カットで読まれない</li>
+          <li>点線の葉が「？」のままでも、なぜ最善手を決められるのでしょうか。カットしたときの α と β を見てみましょう。</li>
         </ul>
       </div>
     </details>
@@ -55,6 +55,7 @@
               </div>
             </div>
             <div class="legend">
+              <span>葉の「？」は未評価です。点線の葉は最後まで「？」のままです。</span>
               <span><i class="swatch swatch-or"></i>MAX</span>
               <span><i class="swatch swatch-and"></i>MIN</span>
               <span><i class="swatch swatch-leaf-t"></i>葉</span>
@@ -94,8 +95,11 @@
                 <button type="button" id="btn-ab-swap" class="btn btn-ghost btn-sm">枝を入れ替える</button>
                 <button type="button" id="btn-ab-default" class="btn btn-ghost btn-sm">既定の並びに戻す</button>
               </div>
-              <label class="controls-label" for="ab-leaves">葉の評価値（左からカンマ区切り）</label>
-              <input type="text" id="ab-leaves" class="mm-leaves-input" value="5,3,7,9,4,2,1,3,6,8,7,4" autocomplete="off" spellcheck="false" />
+              <details class="mm-params">
+                <summary>葉の評価値を確認・変更</summary>
+                <label class="controls-label" for="ab-leaves">葉の評価値（左からカンマ区切り）</label>
+                <input type="text" id="ab-leaves" class="mm-leaves-input" value="5,3,7,9,4,2,1,3,6,8,7,4" autocomplete="off" spellcheck="false" />
+              </details>
               <input type="hidden" id="ab-src" value="0,1,2,3,4,5,6,7,8,9,10,11" />
               <p class="section-lead section-lead-compact">手を選ぶと数字4個、応手は2個、葉は1個がそれぞれ一緒に動きます。節点の名前は位置のままです。動いた手は「元:手R」のように出ます。入れ替えたら「再生」で比べます。</p>
             </div>

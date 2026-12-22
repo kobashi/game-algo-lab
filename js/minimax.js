@@ -247,7 +247,7 @@ function resetState() {
     limit < 3
       ? evalMode === "zero"
         ? `深さ制限 ${limit}（打ち切りは評価 0 固定）`
-        : `深さ制限 ${limit}（打ち切りは評価関数で見積もり：配下の葉の平均）`
+        : `深さ制限 ${limit}（打ち切りは教材用に配下の設定値を平均）`
       : "深さ制限なし（葉まで）";
   setStatus(`準備完了 — ${depthNote}。再生または 1ステップで Minimax(根) を開始`);
   relayout();
@@ -334,7 +334,7 @@ function draw() {
     let badge = kindLabel(n.kind);
     let scoreText = "";
     if (n.kind === "leaf") {
-      scoreText = String(n.score);
+      scoreText = String(value[n.id] ?? "？");
     } else if (cutOff.has(n.id) && value[n.id] !== null) {
       scoreText = `打切 ${value[n.id]}`;
     } else if (value[n.id] !== null) {
@@ -466,7 +466,7 @@ function finishRoot() {
       : limit < 3
         ? readEvalMode() === "zero"
           ? `深さ制限 ${limit} のため、残りの深さが 0 になった非葉は評価 0 で打ち切りました。`
-          : `深さ制限 ${limit} のため、残りの深さが 0 になった非葉は、配下の葉の平均を見積もり値として打ち切りました。`
+          : `深さ ${limit} で探索を止めました。この教材では、そこから先の葉に設定した点数の平均を見積もりに使います。探索は葉まで進まないので、葉は「？」のままです。`
         : "葉の値を max / min で吸い上げた結果です。選ばれない枝の葉を変えても根が変わらないことがあります。";
   resultPanel.show(`
     <h3>結果（Min-Max）</h3>
@@ -476,7 +476,7 @@ function finishRoot() {
       <li><strong>深さ制限</strong>: ${limit === 3 ? "なし（3）" : String(limit)}</li>
       ${
         limit < 3
-          ? `<li><strong>打ち切りの評価</strong>: ${readEvalMode() === "zero" ? "0 固定（比較用）" : "評価関数（配下の葉の平均）"}</li>`
+          ? `<li><strong>打ち切りの評価</strong>: ${readEvalMode() === "zero" ? "0 固定（比較用）" : "教材用の見積もり（配下の設定値の平均）"}</li>`
           : ""
       }
       <li><strong>ステップ数</strong>: ${stepCount}</li>
@@ -501,6 +501,7 @@ function stepOnce() {
     return false;
   }
 
+  if (stepCount === 0) leavesEl?.closest("details")?.removeAttribute("open");
   stepCount += 1;
   const frame = callStack[callStack.length - 1];
   const n = nodes[frame.id];
@@ -526,7 +527,7 @@ function stepOnce() {
       setStatus(
         mode === "zero"
           ? `深さ制限により「${n.label}」を打ち切り → 評価 0（固定）`
-          : `深さ制限により「${n.label}」を打ち切り → 評価 ${est}（配下の葉の平均で見積もり）`
+          : `深さ制限により「${n.label}」を打ち切り → 評価 ${est}（教材用に配下の設定値を平均。葉には進みません）`
       );
       draw();
       updateDs();
@@ -686,6 +687,7 @@ if (digitEl && leavesEl && depthEl) {
     depthEl.value = "3";
     prevRootV = null;
     restartSearch();
+    leavesEl.closest("details")?.setAttribute("open", "");
     leavesEl.focus();
     setStatus(`末尾 ${digit} の初期盤面をセットしました。「再生」で最善手を確認しましょう。`);
   });

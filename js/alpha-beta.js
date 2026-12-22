@@ -341,7 +341,7 @@ function draw() {
     if (skippedBy) badge = `${cutSymbol[skippedBy]}カットで省略`;
     let scoreText = "";
     if (n.kind === "leaf") {
-      scoreText = pruned.has(n.id) ? `(${n.score})` : String(n.score);
+      scoreText = String(value[n.id] ?? "？");
     } else if (value[n.id] !== null) {
       scoreText = returnedText(n.id);
     } else {
@@ -514,6 +514,7 @@ function stepOnce() {
     return false;
   }
 
+  if (stepCount === 0) leavesEl?.closest("details")?.removeAttribute("open");
   stepCount += 1;
   const frame = callStack[callStack.length - 1];
   const n = nodes[frame.id];
