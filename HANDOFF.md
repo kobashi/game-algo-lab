@@ -1,12 +1,12 @@
 # Game Algo Lab — セッション引き継ぎ
 
-最終更新: 2026-12-22（ready **112** · Release **v0.20.0**）
+最終更新: 2026-12-22（ready **112** · Release **v0.20.0**）  
 
 パス: `~/Project`（`/Users/nagoyabunridaigakujouhoumediagakuka/Project`）  
 Pages: https://kobashi.github.io/game-algo-lab/  
 Release: https://github.com/kobashi/game-algo-lab/releases/tag/v0.20.0
 
-**2026-12-22 ゲーム木で調べた葉だけ値を示す（Codex、Grok 確認待ち）** — Min-Max、αβ法、AND-OR、モンテカルロ法の葉を「？」から始め、評価したときにだけ点数や真偽を表示する。既定のαβ法では L2b・M2a・M2b が最後まで「？」のまま。Min-Max とαβ法の設定値は「葉の評価値を確認・変更」で開ける。探索開始時に欄を閉じる。標準スモークと、ローカル HTTP サーバーで開く [ゲーム木の表示テスト](scripts/smoke-game-tree.html) を実施。Chrome の幅 390 と 1280 で操作を確認。公開・リリースは未実施。
+**2026-12-22 ゲーム木で調べた葉だけ値を示す（Codex、確認 Grok）** — 下書き PR #35 を main に載せた。Min-Max と α-β 法は、6回目まで葉が「？」で、7回目に葉 L1a が 5 になる。リセットすると全葉が「？」に戻る。既定の α-β 法は L2b、M2a、M2b が最後まで「？」で、根は 7、最善手は手 R。枝を入れ替えても、点線の葉と「？」が一致する。学籍番号の初期盤面をセットすると編集欄が開き、葉 R2a を 1 下げた点数が再生後の葉に出る。0 と負の点数も出る。深さ制限で進まない葉は「？」のまま。AND-OR は調べた葉だけ真偽と色が付き、モンテカルロ法は到達した葉だけ点数が残る。幅 1280 と 390 でページの横スクロールは出なかった。minimax と alpha-beta は修正 11→12、and-or と monte-carlo は修正 1→2。リリースは切らない。
 
 **2026-12-21 PR #30 受け入れ（Grok 実装、Codex 検証・補修）** — #31〜#34 反映後の main に合わせて競合を解消。課題13の全12交換と課題14の盤面復元・提出票を確認した。終局後の着手と同点の葉の元位置を検査する回帰テストを追加。alpha-beta は修正10→11、tic-tac-toe は修正6→7。新規リリースなし。[確認結果](docs/reviews/2026-12-12-intro-alpha-beta-tic-tac-toe.md)
 
